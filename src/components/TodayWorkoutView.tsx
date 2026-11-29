@@ -2,6 +2,7 @@
 
 import {
   computeLatestCycleCompletionSummary,
+  generateInstantWorkoutFeedback,
   InstantCoachFeedback,
 } from "@/lib/coachIntelligence";
 import { NextWorkoutRecommendation } from "@/lib/storage";
@@ -156,6 +157,9 @@ export function TodayWorkoutView({
 
   // Päivän kirjatun suorituksen muokkaustila
   const [editingLoggedId, setEditingLoggedId] = useState<string | null>(null);
+  const [inspectingFeedback, setInspectingFeedback] =
+    useState<InstantCoachFeedback | null>(null);
+  const displayedFeedback = instantFeedback ?? inspectingFeedback;
   const [showWorkoutDetails, setShowWorkoutDetails] = useState<boolean>(false);
   const [showUpcomingWorkout, setShowUpcomingWorkout] =
     useState<boolean>(false);
@@ -1024,9 +1028,30 @@ export function TodayWorkoutView({
                           ) : null}
                         </div>
 
-                        {/* Muokkaa / Poista -painikkeet */}
+                        {/* Palaute / Muokkaa / Poista -painikkeet */}
                         {!isEditingThisLog && (
                           <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const fb = generateInstantWorkoutFeedback(
+                                  tLog,
+                                  logs,
+                                  recommendation
+                                );
+                                setInspectingFeedback(fb);
+                                window.setTimeout(() => {
+                                  feedbackSectionRef.current?.scrollIntoView({
+                                    behavior: "smooth",
+                                    block: "center",
+                                  });
+                                }, 80);
+                              }}
+                              className="apple-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#0A84FF]/18 hover:bg-[#0A84FF]/28 border border-[#64D2FF]/40 text-xs font-semibold text-[#64D2FF]"
+                            >
+                              <Award className="w-3.5 h-3.5" />
+                              <span>Palaute</span>
+                            </button>
                             <button
                               type="button"
                               onClick={() => setEditingLoggedId(tLog.id)}
@@ -1082,12 +1107,12 @@ export function TodayWorkoutView({
         )}
       </section>
 
-      {/* VÄLITÖN TSEMPPARI- & FYSIIKKAPALAUTE (Ponnahtaa esiin heti kun lenkki tai voimatreeni on kirjattu!) */}
-      {instantFeedback && (
+      {/* VÄLITÖN TSEMPPARI- & FYSIIKKAPALAUTE (Ponnahtaa esiin heti kun lenkki tai voimatreeni on kirjattu tai kun painaa Palaute!) */}
+      {displayedFeedback && (
         <section
           ref={feedbackSectionRef}
           role="status"
-          className={`apple-glass scroll-mt-24 min-w-0 overflow-hidden rounded-3xl p-4 sm:p-5 border transition-all ${instantFeedback.tone === "positive"
+          className={`apple-glass scroll-mt-24 min-w-0 overflow-hidden rounded-3xl p-4 sm:p-5 border transition-all ${displayedFeedback.tone === "positive"
             ? "border-[#34C759]/60 bg-gradient-to-br from-[#34C759]/18 via-[#0A84FF]/10 to-transparent shadow-[0_0_25px_rgba(52,199,89,0.18)]"
             : "border-[#FF9F0A]/60 bg-gradient-to-br from-[#FF9F0A]/18 via-[#0A84FF]/10 to-transparent"
             }`}
@@ -1096,13 +1121,13 @@ export function TodayWorkoutView({
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span
-                  className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold ${instantFeedback.tone === "positive"
+                  className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold ${displayedFeedback.tone === "positive"
                     ? "bg-[#34C759] text-black"
                     : "bg-[#FF9F0A] text-black"
                     }`}
                 >
                   <Award className="w-3.5 h-3.5" />
-                  <span>{instantFeedback.badgeText}</span>
+                  <span>{displayedFeedback.badgeText}</span>
                 </span>
                 <span className="text-xs font-semibold text-[#64D2FF]">
                   Valmentajan välitön palaute & kuormitusanalyysi
@@ -1110,11 +1135,11 @@ export function TodayWorkoutView({
               </div>
 
               <h2 className="text-base sm:text-lg font-bold text-white">
-                {instantFeedback.headline}
+                {displayedFeedback.headline}
               </h2>
 
               <p className="text-xs sm:text-sm text-zinc-100 leading-relaxed">
-                {instantFeedback.encouragement}
+                {displayedFeedback.encouragement}
               </p>
 
               <div className="rounded-2xl bg-black/40 border border-white/10 p-3 space-y-1.5 text-xs text-zinc-300">
@@ -1122,18 +1147,21 @@ export function TodayWorkoutView({
                   <strong className="text-[#64D2FF]">
                     Fysiologinen vaikutus:
                   </strong>{" "}
-                  {instantFeedback.physiologicalNote}
+                  {displayedFeedback.physiologicalNote}
                 </div>
                 <div>
                   <strong className="text-[#30D158]">Seuraava askel:</strong>{" "}
-                  {instantFeedback.nextStepHint}
+                  {displayedFeedback.nextStepHint}
                 </div>
               </div>
 
               <div className="flex items-center justify-end pt-1">
                 <button
                   type="button"
-                  onClick={onDismissFeedback}
+                  onClick={() => {
+                    if (instantFeedback) onDismissFeedback();
+                    setInspectingFeedback(null);
+                  }}
                   className="apple-press inline-flex items-center gap-1.5 rounded-2xl bg-[#30D158] px-4 py-2 text-xs font-bold text-black shadow-sm transition hover:brightness-110"
                 >
                   <Check className="h-3.5 w-3.5" />
@@ -1144,7 +1172,10 @@ export function TodayWorkoutView({
 
             <button
               type="button"
-              onClick={onDismissFeedback}
+              onClick={() => {
+                if (instantFeedback) onDismissFeedback();
+                setInspectingFeedback(null);
+              }}
               aria-label="Sulje palaute"
               className="apple-press p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-zinc-300 shrink-0"
             >
