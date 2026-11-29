@@ -1,4 +1,4 @@
-# TREENIMASTER – NOTEBOOKLM-TIETOPOHJA (43 LÄHDETTÄ)
+# TREENIMASTER – NOTEBOOKLM-TIETOPOHJA (PÄIVITETTY INTERVALLILÄHTEILLÄ)
 
 > **Lähde:** Google NotebookLM – muistikirja **Treenimaster** (`https://notebook.google.com/notebook/92f45c5e-3e67-4f91-8040-b49e2227dc62`)  
 > **Haettu:** NotebookLM MCP -integraation kautta osaksi Treenimaster-valmentajan pysyvää kontekstia.
@@ -90,3 +90,48 @@
   1. Liukuva 3 treenin kierto (Treeni 1 → 2–3 lepopäivää → Treeni 2 → 1–2 lepopäivää → Treeni 3 → 2 lepopäivää).
   2. Maastaveto ja etukyykky täysin eri päivinä.
   3. 8 kierron aaltoperusvoimajakso (Kierrot 1–8) + 4 viikon piikkausjakso (Kierrot 9–12), jossa herätesarjojen ja 4×4-perusvoimakiertojen suhde on tarkasti tasapainotettu.
+
+---
+
+## 5. Intervalliharjoittelu ja kestävyyssuorituskyky (Lisätyt intervallilähteet)
+
+### 5.1 Uudet intervallilähteet
+1. **Jere Vikström (2021):** *Lyhyiden ja pitkien intervallien harjoittelun vaikutus kestävyysjuoksusuoritukseen, anaerobiseen suorituskykyyn ja hermolihasjärjestelmän vasteisiin* (Jyväskylän yliopiston valmennus- ja testausopin pro gradu)
+2. **KuntoGuru.fi (2026):** *Intervallitreeni juoksussa – Näin parannat vauhtiasi*
+3. **RunningXpert.com / Max Boderskov (2025):** *Opas: Intervalliharjoittelu juoksijoille – näin se tehdään*
+4. **ASICS (2026):** *Intervalliharjoittelun opas*
+5. **Wikipedia:** *Vauhtileikittely (Fartlek)*
+
+### 5.2 Käyttäjän 20–30 min "Tabata"/intervallimalli (1 min kovaa / 1 min 15 s kevyttä)
+* **Rakenne:** 30 min kokonaiskesto (lämmittely + vedot/palautukset + jäähdyttely), jossa vuorotellaan **1 min kovempaa juoksua** ja **1 min 15 s (75 s) kevyttä aktiivista palautusta** (työ–palautussuhde **1 : 1,25**; kovaa työtä yhteensä n. 8–10 min).
+* **Fysiologiset syyt miksi tämä toimii erinomaisesti voimaharjoittelun rinnalla:**
+  * **Laktaatin hallinta & kierrätys:** Minuutin veto nostaa hapenkulutuksen ja sykkeen korkealle ilman hallitsematonta vetyioni-/laktaattikuormaa, ja 75 s aktiivinen hölkkä/kävely täydentää välittömiä ATP/KP-varastoja ja opettaa elimistöä kierrättämään laktaattia.
+  * **VO2max & sydämen iskutilavuus:** 75 s palautus on riittävän lyhyt, ettei syke putoa lepotasolle, jolloin sydän pääsee seuraavassa vedossa nopeasti korkean hapenkulutuksen alueelle ilman lihasten hyytymistä.
+  * **Juoksutaloudellisuus & hermosto:** Lyhyessä vedossa askelkontakti pysyy kimmoisana ja elastisena eikä ala raahustaa tai jarruttaa, mikä säästää niveliä ja jänteitä.
+  * **METD-palautumissuoja:** ~8–10 min kovaa työtä riittää kardiovaskulaariseen vasteeseen kuluttamatta lihasten glykogeenivarastoja loppuun tai syömättä maksimivoiman vaatimaa palautumiskapasiteettia.
+
+### 5.3 Keskeiset intervalliprotokollat tietopankissa
+* **Lyhyet intervallit (SI & sprintit):**
+  * Vikström (SI): `3 × 10 × 30 s` @ 90–95 % vVO2max, toistopalautus 15 s kevyt hölkkä (50 %), sarjapalautus 2,5 min.
+  * Klassiset ratavedot: `10 × 300 m` (5 km kisavauhtia 5–10 s/km kovempaa), palautus 90 s hölkkää.
+  * Laktaattitoleranssi: `10 × 200 m` (~800 m kisavauhti), palautus 3 min kävelyä.
+  * Puhtaat sprintit (SIT): `6 × 100 m` @ 95–100 %, täysi 4–5 min palautus.
+* **Pitkät intervallit (LI, VO2max & kynnys):**
+  * Vikström / Helgerud (LI): `4 × 4 min` @ 80–85 % vVO2max (~90–95 % HRmax), palautus 2 min aktiivinen hölkkä.
+  * VO2max-tonnit: `5 × 1000 m` tai `5 × 3 min` @ 90–95 % HRmax, palautus 2,5–3 min.
+  * Laktaattikynnys: `3–4 × 2000 m` (tai `6 × 2000 m`) @ 85–90 % HRmax, palautus 90 s – 2 min.
+* **Mäkivedot & Vauhtileikittely (Fartlek):**
+  * Mäkivedot: `8–10 × 30–60 s` jyrkkään ylämäkeen kovaa, palautus rauhallinen kävely/hölkkä alas.
+  * Fartlek: 30–45 min maastolenkki vapailla 1–3 min kiihdytyksillä maaston mukaan.
+
+### 5.4 Yhdistäminen raskaaseen voimaharjoitteluun & valmentajan varoitukset
+* **Hermolihasjärjestelmän siirtovaikutus:** Vikströmin (2021) mukaan laadukkaat intervallit (erityisesti `4 × 4 min`) paransivat VO2max:n lisäksi myös räjähtävää voimantuottoa (esikevennyshyppy 27,7 cm → 29,0 cm) ja anaerobista maksiminopeutta.
+* **Minimaalinen tehokas annos (METD):** Raskaaseen voimaohjelmaan yhdistettynä **1 (enintään 2) lyhyttä intervallisessiota viikossa** (20–30 min) riittää; kovatehoista työtä max 15–20 % kokonaiskestävyysajasta.
+* **Rytmitys liukuvassa mikrosyklissä:**
+  * Intervallista toipuminen vie **48–72 tuntia**.
+  * **Älä sijoita kovaa intervallia kovan maastaveto- (Treeni 1) tai etukyykkypäivän (Treeni 2) alle**, jotta takaketju ja keskivartalo pysyvät tuoreina. Paras paikka on nopeusvoima-/kehonhallintapäivän (Treeni 3) yhteydessä tai omana harjoituksenaan lepoikkunan sisällä.
+* **Kriittiset varoitukset:**
+  1. **Frekvenssin ylilyönti (Vikström 2021):** Kun intervallien määrä nostettiin 2 → 3 kertaan viikossa, lyhyiden intervallien ryhmän keskinopeudet ja mitattu hapenottokyky laskivat hermostollisen ylikuormituksen vuoksi. **3 kovaa intervallia viikossa on liikaa.**
+  2. **Takaketju- ja CNS-kuorma:** Täysivauhtiset sprintit (SIT) ja kovat alamäkirullaukset aiheuttavat kovaa eksentristä rasitusta takareisille, pakaroille, pohkeille ja alaselälle → syö suoraan DL/kyykky-1RM-hermotusta.
+  3. **Pakollinen lämmittely:** Vähintään **10–15 min progressiivinen lämmittely** ennen vetoja revähdysten ja jänneärsytysten välttämiseksi.
+  4. **Polarisaatio:** Pidä selkeä ero kevyen palauttavan PK:n ja terävän intervallin välillä — vältä jatkuvaa puolikovaa juoksua, joka väsyttää hermostoa ja heikentää vastustuskykyä.
