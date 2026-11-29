@@ -102,7 +102,8 @@ export function generateInstantWorkoutFeedback(
           ? `Suoritettu ${totalDoneSets}/${totalPlannedSets} sarjaa`
           : `Palautumistila: ${log.recoveryStatus}`;
 
-      return {
+
+  return {
         id: `fb-${log.id}`,
         workoutTitle: log.title,
         category: "strength",
@@ -128,7 +129,8 @@ export function generateInstantWorkoutFeedback(
         ? doneExerciseNames.join(", ")
         : "kaikki suunnitellut liikkeet";
 
-    return {
+
+  return {
       id: `fb-${log.id}`,
       workoutTitle: log.title,
       category: "strength",
@@ -144,7 +146,7 @@ export function generateInstantWorkoutFeedback(
       physiologicalNote: `Toteutuma: ${totalDoneSets}/${totalPlannedSets} sarjaa (Happi ${log.oxygenScore}/5, Voimat ${log.energyScore}/5). Hyvä tekemisen taso ja puhdas kuorma viety eteenpäin.`,
       nextStepHint:
         wNum === 1
-          ? "Nyt lepoa ja palautumista 1–2 päivää ennen Treeni 2:ta (tai kevyt kävely/PK-lenkki väliin)."
+          ? "Nyt täydet 2 välipäivää raskaasta maastavedosta ennen Treeni 2:n etukyykkyä (kevyt kävely tai palauttava PK1-hölkkä sopii väliin)."
           : wNum === 2
           ? "Seuraavana vuorossa on kierron päättävä Treeni 3 (nopeusmaastaveto & kehonhallinta) 1–2 välipäivän jälkeen."
           : `Kierto ${cycle} on nyt valmis! Pidä 1–2 päivää palauttavaa ja sitten kohti Kiertoa ${cycle + 1}.`,
@@ -152,7 +154,8 @@ export function generateInstantWorkoutFeedback(
   }
 
   if (log.category === "rest") {
-    return {
+
+  return {
       id: `fb-${log.id}`,
       workoutTitle: log.title,
       category: "rest",
@@ -172,33 +175,82 @@ export function generateInstantWorkoutFeedback(
   // Juoksu / Lenkki / Tennis / Hiihto / Muu
   const km = parseKmFromLog(log);
   const titleLower = `${log.title} ${log.feelings}`.toLowerCase();
+  const isTabataOrShortInterval =
+    titleLower.includes("tabata") ||
+    titleLower.includes("1:15") ||
+    titleLower.includes("1 min") ||
+    titleLower.includes("75") ||
+    (titleLower.includes("interval") &&
+      (log.durationMinutes ?? 0) > 0 &&
+      (log.durationMinutes ?? 0) <= 35);
   const isIntervalOrVk =
+    isTabataOrShortInterval ||
     titleLower.includes("interval") ||
+    titleLower.includes("mäki") ||
+    titleLower.includes("fartlek") ||
     titleLower.includes("vk") ||
     titleLower.includes("reipas") ||
     (log.rpe ?? 6.5) >= 7.8;
 
-  const daysSinceStrength = recommendation.daysSinceLastStrength;
+  // Lasketaan viimeisen 7 päivän kovat intervalli-/VK-treenit (Vikström 2021: max 1–2 / vk voiman rinnalla)
+  const sevenDaysAgo = (() => {
+    const [y, m, d] = log.performedDate.split("-").map(Number);
+    const dt = new Date(y, (m || 1) - 1, (d || 1) - 7);
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+  })();
+  const recentHardCardioCount = allLogs.filter((l) => {
+    if (l.id === log.id) return false;
+    if (l.performedDate < sevenDaysAgo || l.performedDate > log.performedDate) {
+      return false;
+    }
+    if (l.category !== "run" && l.category !== "ski" && l.category !== "tennis") {
+      return false;
+    }
+    const txt = `${l.title} ${l.feelings}`.toLowerCase();
+    return (
+      txt.includes("interval") ||
+      txt.includes("tabata") ||
+      txt.includes("vk") ||
+      txt.includes("reipas") ||
+      (l.rpe ?? 6.5) >= 7.8
+    );
+  }).length + (isIntervalOrVk ? 1 : 0);
 
   if (isIntervalOrVk) {
-    return {
+    const tooManyIntervalsThisWeek = recentHardCardioCount >= 3;
+    const isOptimalMetd = isTabataOrShortInterval && !tooManyIntervalsThisWeek;
+
+
+  return {
       id: `fb-${log.id}`,
       workoutTitle: log.title,
       category: log.category,
-      badgeText: "Kovempi sykeharjoitus huomioitu",
-      tone: hasDeviation ? "caution" : "neutral",
+      badgeText: tooManyIntervalsThisWeek
+        ? "Huomio: 3+ kovaa intervallia 7 pv aikana"
+        : isOptimalMetd
+        ? "Optimaalinen METD-intervalli ✓"
+        : "Kovempi sykeharjoitus huomioitu",
+      tone: tooManyIntervalsThisWeek || hasDeviation ? "caution" : "positive",
       headline: `Hieno veto! ${log.title}${km > 0 ? ` (${km} km)` : ""} kirjattu kalenteriin.`,
-      encouragement:
-        "Vauhdikkaampi kestävyystreeni kehittää maksimaalista hapenottokykyä (VO2max), josta on suora hyöty myös kovien kyykky- ja maastavetosarjojen välisessä palautumisessa.",
-      physiologicalNote: `Kesto ${log.durationMinutes} min, RPE ${log.rpe}, Happi ${log.oxygenScore}/5. Koska kyseessä oli kuormittavampi lenkki/peli, se vaatii alavartalon ja hermoston palautumiselta enemmän kuin kevyt PK-lenkki.`,
+      encouragement: tooManyIntervalsThisWeek
+        ? "Viimeisen 7 päivän sisällä on nyt jo 3 kovaa intervalli-/VK-harjoitusta. Tutkimusnäytön (Vikström 2021) mukaan 3 kovaa intervallia viikossa voi jo kääntää hapenottokyvyn ja nopeuden laskuun hermostollisen kuorman vuoksi – ota seuraavat kestävyyspäivät puhtaasti kevyenä PK:na."
+        : isOptimalMetd
+        ? "Tämä 20–30 min lyhyt intervallimalli (1:1,25 työ–palautussuhde) osuu suoraan optimaaliseen alueeseen: sydämen iskutilavuus ja laktaatin kierrätys kehittyvät tehokkaasti (~8–10 min kovaa työtä), mutta lihasten glykogeenivarastot ja alaselkä eivät kuormitu liikaa."
+        : "Vauhdikkaampi kestävyystreeni kehittää maksimaalista hapenottokykyä (VO2max) ja räjähtävää hermotusta, mistä on suora hyöty myös kovien kyykky- ja maastavetosarjojen välisessä palautumisessa.",
+      physiologicalNote: `Kesto ${log.durationMinutes} min, RPE ${log.rpe}, Happi ${log.oxygenScore}/5 (viikon kovat kestävyyssessiot: ${recentHardCardioCount}/2 suosituksesta). Intervalli vaatii takaketjulta ja hermostolta 48–72 h toipumisen ennen raskasta 1RM-kuormaa.`,
       nextStepHint:
-        "Varmista, että ennen seuraavaa raskasta maastaveto- tai etukyykkytreeniä on vähintään 24–36 tuntia kevyttä palautumista.",
+        recommendation.nextWorkout.workoutNumber === 1 ||
+        recommendation.nextWorkout.workoutNumber === 2
+          ? `Vältä raskasta ${recommendation.nextWorkout.workoutNumber === 1 ? "maastavetoa" : "etukyykkyä"} heti huomenna – anna jaloille ja takaketjulle vähintään 48 h palautumista tai pidä väli kevyenä PK-liikuntana.`
+          : "Treeni 3 (nopeusvoima & kehonhallinta) sopii hyvin seuraavaksi kevyen palauttavan päivän jälkeen.",
       deviationNote:
         deviationReason && deviationReason !== "Suunnitelman mukaan ✓"
           ? deviationReason
           : undefined,
     };
   }
+
+  const daysSinceStrength = recommendation.daysSinceLastStrength;
 
   return {
     id: `fb-${log.id}`,
@@ -445,6 +497,7 @@ export function computeContinuousCoachingIntelligence(
     });
   }
 
+
   return {
     readinessScore,
     readinessLabel,
@@ -581,6 +634,7 @@ export function computeLatestCycleCompletionSummary(
   if (runKm > 0) kmParts.push(`juoksua ${fmtKm(runKm)} km`);
   if (skiKm > 0) kmParts.push(`hiihtoa ${fmtKm(skiKm)} km`);
   const kmText = kmParts.length > 0 ? ` ja ${kmParts.join(" sekä ")}` : "";
+
 
   return {
     cycleNumber,
