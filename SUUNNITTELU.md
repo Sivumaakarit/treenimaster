@@ -12,6 +12,7 @@
 - **Laskentapohjat (1RM):** Maastaveto `205 kg` (nostettu `200 kg` varalla), Penkkipunnerrus `110 kg`, Lisäpainoleuanveto `+55 kg`, Etukyykky `135 kg`.
 - **12 viikon tavoitteet:** Maastaveto `215–220 kg`, Penkki `115–120 kg`, Leuanveto `+60 kg`, Etukyykky `140–145 kg`.
 - **Liukuva mikrosykli:** Yksi kierto koostuu 3 harjoituksesta (`Treeni 1: Raskas DL + B + L`, `Treeni 2: Etukyykky + Volyymileuat`, `Treeni 3: Nopeusveto + Kontrastipenkki + Kehonhallinta`), joiden välissä pidetään 2–4 välipäivää.
+- **Keskivartalon ohjelmointi (Treeni 3, päivitetty 1.12.2026):** Voimapyöräyhdistelmä pudotussarjana (3–4 seisten + 6 polviltaan) **tasan 2 sarjaa** (2–3 min palautus) aiemman 3 sarjan sijaan (METD: -33 % volyymi, estää 4–5 pv DOMS:n ja takaa 48–72 h palautumisen ennen Treeni 1:n maastavetoa).
 
 ---
 

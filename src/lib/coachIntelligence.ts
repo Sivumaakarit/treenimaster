@@ -138,7 +138,7 @@ export function generateInstantWorkoutFeedback(
     });
     const abWheelDomsNote =
       mentionsAbSoreness || hasRecentAbWheelInLogs
-        ? " Rullausvatsojen eksentrinen venytyskuorma voi pitää vatsan ja latsit hieman kireinä 3–4 päivää — se tuntuu herkimmin raskaassa lisäpainoleuanvedossa, vaikka maastavedon keskivartalopaine kulkeekin normaalisti."
+        ? " Voimapyöräyhdistelmän (tasan 2 sarjaa: 3–4 seisten + 6 polviltaan, 2–3 min palautus) eksentrinen kuorma voi tuntua lievästi 48–72 tuntia varsinkin raskaassa lisäpainoleuanvedossa, vaikka maastavedon keskivartalopaine kulkeekin normaalisti (METD: älä nosta sarjamäärää 3:een, jotta vältät 4–5 pv DOMS:n)."
         : "";
 
     const isNearMissOrPartial =

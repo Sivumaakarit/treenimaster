@@ -136,6 +136,10 @@
   3. **Pakollinen lämmittely:** Vähintään **10–15 min progressiivinen lämmittely** ennen vetoja revähdysten ja jänneärsytysten välttämiseksi.
   4. **Polarisaatio:** Pidä selkeä ero kevyen palauttavan PK:n ja terävän intervallin välillä — vältä jatkuvaa puolikovaa juoksua, joka väsyttää hermostoa ja heikentää vastustuskykyä.
 
-### 4.1 Yksilöllinen huomio: Rullausvatsat ja leuanveto
-* **Havainto:** Käyttäjän tekemät rullausvatsat (yleensä joka toinen viikko) aiheuttavat voimakkaan eksentrisen venytyskuorman vuoksi tyypillisesti 3–4 päivän vatsalihasarkuuden (DOMS), toisin kuin jalkojen nostot.
-* **Vaikutus muihin liikkeisiin:** Maastavedon keskivartalopaineessa tämä ei juuri tunnu, mutta raskaassa lisäpainoleuanvedossa (roikunta + vatsan ja latsien yhteistyö) se voi viedä viimeiset 5 % terävyydestä 2–4 päivän sisällä rullauksesta. Valmentajan tulee huomioida tämä normaalina fysiologisena ilmiönä ilman että perusvoimaohjelmaa muutetaan.
+### 4.1 Yksilöllinen huomio: Voimapyöräyhdistelmä (Treeni 3), DOMS ja leuanveto
+* **Havainto:** Aiemmin 3 sarjalla tehdyt rullausvatsat aiheuttivat voimakkaan eksentrisen venytyskuorman vuoksi tyypillisesti 4–5 päivän vatsalihasarkuuden (DOMS), toisin kuin jalkojen nostot.
+* **Päivitetty ohjelmointi (METD, 1.12.2026):** Treeni 3:ssa (Pikavoimapäivä) tehdään **Voimapyöräyhdistelmä (Ab Wheel Rollout Combo)** pudotussarjana tasan **2 sarjaa** (aiemman 3 sarjan sijaan), palautus **2–3 min**:
+  1. 3–4 toistoa seisten (täysi liikerata, räjähtävä ja kontrolloitu heräte)
+  2. Välittömästi perään 6 toistoa polviltaan (hallittu viimeistely)
+* **Fysiologinen perustelu:** Volyymin lasku 3 → 2 sarjaan (-33 %, n. 30 → 18–20 toistoa) karsii liiallisen eksentrisen kudosvaurion, säilyttää hermostollisen siirtovaikutuksen ja lyhentää palautumisen **48–72 tuntiin**. Näin vatsalihakset ja vatsaontelon paineentuki (IAP) ovat 100 % palautuneet Treeni 3:n jälkeisten kahden lepopäivän aikana ennen Treeni 1:n raskasta maastavetoa (180–205 kg).
+* **Vaikutus muihin liikkeisiin:** Raskaassa lisäpainoleuanvedossa (roikunta + vatsan ja latsien yhteistyö) mahdollinen lievä väsymys on silti hyvä huomioida normaalina ilmiönä ilman perusvoimaohjelman muuttamista.

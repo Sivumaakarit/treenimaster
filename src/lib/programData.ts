@@ -580,13 +580,14 @@ function buildSpeedDayExercises(cycle: number, isDeload?: boolean): ExercisePlan
       },
       {
         id: `${prefix}-skill`,
-        name: "Käsilläseisonnat, vatsarullaukset, boksihypyt ja putkirullaukset",
+        name: "Käsilläseisonnat, voimapyöräyhdistelmä (2 sarjaa), boksihypyt ja putkirullaukset",
         code: "SKILL",
-        summary: "Kehonhallinta, keskivartalon nostot, vatsarullaukset, boksihypyt ja putkirullaukset",
-        restMinutes: "2 min",
-        cue: "Kehonhallinta, korsettipaineet ja kimmoisuus terävinä ilman maitohappoa.",
+        summary: "Kehonhallinta, Voimapyöräyhdistelmä (2 sarjaa: 3–4 seisten + 6 polviltaan, 2–3 min palautus), boksihypyt ja putkirullaukset",
+        restMinutes: "2–3 min",
+        cue: "Kehonhallinta, korsettipaineet ja kimmoisuus terävinä ilman maitohappoa. Voimapyörä tasan 2 sarjaa (48–72 h palautuminen).",
         sets: makeSets(`${prefix}-skill`, [
-          { type: "skill", label: "Kierrokset", reps: "3", weightKg: "Kehonpaino", targetRpe: "6.5" },
+          { type: "skill", label: "Kierrokset (käsilläseisonta / boksihypyt)", reps: "3", weightKg: "Kehonpaino", targetRpe: "6.5" },
+          { type: "skill", label: "Voimapyöräyhdistelmä (3–4 seisten + 6 polviltaan)", reps: "2 sarjaa", weightKg: "Kehonpaino", targetRpe: "7.0" },
         ]),
       },
       {
@@ -619,13 +620,14 @@ function buildSpeedDayExercises(cycle: number, isDeload?: boolean): ExercisePlan
       },
       {
         id: `${prefix}-skill`,
-        name: "Käsilläseisonnat, vatsarullaukset, boksihypyt ja putkirullaukset",
+        name: "Käsilläseisonnat, voimapyöräyhdistelmä (2 sarjaa), boksihypyt ja putkirullaukset",
         code: "SKILL",
-        summary: "Kevyt kehonhallinta, keskivartalo, boksihypyt ja putkirullaukset",
-        restMinutes: "2 min",
-        cue: "Pidä tuntuma ja olkapäiden tuki ilman väsymystä.",
+        summary: "Kevyt kehonhallinta, Voimapyöräyhdistelmä (2 sarjaa: 3–4 seisten + 6 polviltaan), boksihypyt ja putkirullaukset",
+        restMinutes: "2–3 min",
+        cue: "Pidä tuntuma ja olkapäiden tuki ilman väsymystä. Voimapyörä tasan 2 sarjaa.",
         sets: makeSets(`${prefix}-skill`, [
-          { type: "skill", label: "Kierrokset", reps: "3", weightKg: "Kehonpaino", targetRpe: "6.0" },
+          { type: "skill", label: "Kierrokset (käsilläseisonta / boksihypyt)", reps: "3", weightKg: "Kehonpaino", targetRpe: "6.0" },
+          { type: "skill", label: "Voimapyöräyhdistelmä (3–4 seisten + 6 polviltaan)", reps: "2 sarjaa", weightKg: "Kehonpaino", targetRpe: "6.5" },
         ]),
       },
       {
@@ -674,13 +676,14 @@ function buildSpeedDayExercises(cycle: number, isDeload?: boolean): ExercisePlan
       },
       {
         id: `${prefix}-skill`,
-        name: "Käsilläseisonnat, vatsarullaukset, boksihypyt ja putkirullaukset (kevennetty)",
+        name: "Käsilläseisonnat, voimapyöräyhdistelmä (2 sarjaa), boksihypyt ja putkirullaukset (kevennetty)",
         code: "SKILL",
-        summary: "Hallittu kehonhallinta, keskivartalo, boksihypyt ja putkirullaukset",
-        restMinutes: "2 min",
-        cue: "Pidä lavat aktiivisina ja keskivartalo tiukkana ilman uupumusta.",
+        summary: "Hallittu kehonhallinta, Voimapyöräyhdistelmä (2 sarjaa: 3–4 seisten + 6 polviltaan), boksihypyt ja putkirullaukset",
+        restMinutes: "2–3 min",
+        cue: "Pidä lavat aktiivisina ja keskivartalo tiukkana ilman uupumusta. Voimapyörä tasan 2 sarjaa.",
         sets: makeSets(`${prefix}-skill`, [
-          { type: "skill", label: "Kierrokset", reps: "3", weightKg: "Kehonpaino", targetRpe: "6.0" },
+          { type: "skill", label: "Kierrokset (käsilläseisonta / boksihypyt)", reps: "3", weightKg: "Kehonpaino", targetRpe: "6.0" },
+          { type: "skill", label: "Voimapyöräyhdistelmä (3–4 seisten + 6 polviltaan)", reps: "2 sarjaa", weightKg: "Kehonpaino", targetRpe: "6.5" },
         ]),
       },
       {
@@ -712,13 +715,14 @@ function buildSpeedDayExercises(cycle: number, isDeload?: boolean): ExercisePlan
     },
     {
       id: `${prefix}-skill`,
-      name: "Käsilläseisonnat, vatsarullaukset, boksihypyt ja putkirullaukset",
+      name: "Käsilläseisonnat, voimapyöräyhdistelmä (2 sarjaa), boksihypyt ja putkirullaukset",
       code: "SKILL",
-      summary: "Kehonhallinta, keskivartalon nostot, vatsarullaukset, boksihypyt ja putkirullaukset",
-      restMinutes: "2 min",
-      cue: "Olkapäiden tuki, lapojen hallinta, maksimaalinen korsettipaine ja kimmoisuus.",
+      summary: "Kehonhallinta, Voimapyöräyhdistelmä (2 sarjaa: 3–4 seisten + 6 polviltaan, 2–3 min palautus), boksihypyt ja putkirullaukset",
+      restMinutes: "2–3 min",
+      cue: "Olkapäiden tuki, lapojen hallinta, maksimaalinen korsettipaine ja kimmoisuus. Voimapyörä tasan 2 sarjaa (48–72 h palautuminen).",
       sets: makeSets(`${prefix}-skill`, [
-        { type: "skill", label: "Kierrokset", reps: "3", weightKg: "Kehonpaino", targetRpe: "7.0" },
+        { type: "skill", label: "Kierrokset (käsilläseisonta / boksihypyt)", reps: "3", weightKg: "Kehonpaino", targetRpe: "7.0" },
+        { type: "skill", label: "Voimapyöräyhdistelmä (3–4 seisten + 6 polviltaan)", reps: "2 sarjaa", weightKg: "Kehonpaino", targetRpe: "7.5" },
       ]),
     },
     {

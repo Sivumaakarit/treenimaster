@@ -31,6 +31,10 @@ Kierto etenee järjestyksessä ilman kiinteitä viikonpäiviä:
 
 ### Treeni 3 (C-päivä / Extrapäivä): Pikavoima & keskivartalo
 * **Käsilläseisonnat & keskivartalo** (kehonhallinta, korsettipaineet ilman maitohappoa)
+* **Voimapyöräyhdistelmä (Ab Wheel Rollout Combo):** Tasan **2 sarjaa** (aiemman 3 sarjan sijaan), palautus **2–3 min** sarjojen välillä:
+  1. 3–4 toistoa seisten (täysi liikerata, räjähtävä ja kontrolloitu heräte)
+  2. Välittömästi perään 6 toistoa polviltaan (hallittu viimeistely)
+  * *Perustelu (METD):* -33 % volyymi (n. 30 → 18–20 toistoa) karsii liiallisen eksentrisen kudosvaurion ja estää 4–5 päivän DOMS:n, lyhentäen palautumisen 48–72 tuntiin ennen Treeni 1:n raskasta maastavetoa (180–205 kg).
 * **Pikavoimapenkki:** 4 kierrosta kontrastiaallolla (3 × 60 kg → 1 × 70 kg) TAI dynaaminen 8 × 3 × 60 kg (palautus 45–60 s)
 * **Nopeusmaastaveto:** 5–6 × 1 × 135–140 kg (maksimaalinen irrotusnopeus alustasta ilman uupumusta)
 * **Kevyet boksihypyt** (halutessa 3 × 3 kimmotustyönä)
