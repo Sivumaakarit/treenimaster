@@ -135,3 +135,7 @@
   2. **Takaketju- ja CNS-kuorma:** Täysivauhtiset sprintit (SIT) ja kovat alamäkirullaukset aiheuttavat kovaa eksentristä rasitusta takareisille, pakaroille, pohkeille ja alaselälle → syö suoraan DL/kyykky-1RM-hermotusta.
   3. **Pakollinen lämmittely:** Vähintään **10–15 min progressiivinen lämmittely** ennen vetoja revähdysten ja jänneärsytysten välttämiseksi.
   4. **Polarisaatio:** Pidä selkeä ero kevyen palauttavan PK:n ja terävän intervallin välillä — vältä jatkuvaa puolikovaa juoksua, joka väsyttää hermostoa ja heikentää vastustuskykyä.
+
+### 4.1 Yksilöllinen huomio: Rullausvatsat ja leuanveto
+* **Havainto:** Käyttäjän tekemät rullausvatsat (yleensä joka toinen viikko) aiheuttavat voimakkaan eksentrisen venytyskuorman vuoksi tyypillisesti 3–4 päivän vatsalihasarkuuden (DOMS), toisin kuin jalkojen nostot.
+* **Vaikutus muihin liikkeisiin:** Maastavedon keskivartalopaineessa tämä ei juuri tunnu, mutta raskaassa lisäpainoleuanvedossa (roikunta + vatsan ja latsien yhteistyö) se voi viedä viimeiset 5 % terävyydestä 2–4 päivän sisällä rullauksesta. Valmentajan tulee huomioida tämä normaalina fysiologisena ilmiönä ilman että perusvoimaohjelmaa muutetaan.

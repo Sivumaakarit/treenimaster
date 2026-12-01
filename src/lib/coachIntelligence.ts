@@ -119,6 +119,28 @@ export function generateInstantWorkoutFeedback(
     }
 
     const feelingsLower = (log.feelings || "").toLowerCase();
+    const fourDaysAgo = (() => {
+      const [y, m, d] = log.performedDate.split("-").map(Number);
+      const dt = new Date(y, (m || 1) - 1, (d || 1) - 4);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    })();
+    const mentionsAbSoreness =
+      /(rullaus|voimapyör|vatsat kipe|vatsa kipe|vatsalihas.*kipe|vatsat arka|vatsa arka)/i.test(
+        feelingsLower
+      );
+    const hasRecentAbWheelInLogs = allLogs.some((l) => {
+      if (l.id === log.id) return false;
+      if (l.performedDate < fourDaysAgo || l.performedDate > log.performedDate) {
+        return false;
+      }
+      const txt = `${l.title} ${l.feelings} ${l.exercises.map((e) => e.name).join(" ")}`.toLowerCase();
+      return /(rullaus|voimapyör)/i.test(txt);
+    });
+    const abWheelDomsNote =
+      mentionsAbSoreness || hasRecentAbWheelInLogs
+        ? " Rullausvatsojen eksentrinen venytyskuorma voi pitää vatsan ja latsit hieman kireinä 3–4 päivää — se tuntuu herkimmin raskaassa lisäpainoleuanvedossa, vaikka maastavedon keskivartalopaine kulkeekin normaalisti."
+        : "";
+
     const isNearMissOrPartial =
       deviationReason === "Yksi sarja jäi vajaaksi / hilkulla" ||
       partialSetDescriptions.length > 0 ||
@@ -143,7 +165,7 @@ export function generateInstantWorkoutFeedback(
         headline: `Hyvä veto! Kierto ${cycle} · Treeni ${wNum} kirjattu (${partialSummary}).`,
         encouragement:
           "Yksittäinen hilkulle tai toiston vajaaksi jäänyt kova sarja ei haittaa 8 viikon ohjelmaa lainkaan, kun muut sarjat menivät läpi! Raskas ykkönenkin antaa täyden hermostollisen PAP-herätteen seuraaville sarjoille ilman että hermosto palaa loppuun.",
-        physiologicalNote: `Huomioitu: ${partialSummary} (Happi ${log.oxygenScore}/5, Voimat ${log.energyScore}/5). Tausta-äly ei pudota painoja eikä muuta kiertoa yhden niukan toiston takia — seuraava kevennys (tai kierto) hoitaa superkompensaation kotiin.`,
+        physiologicalNote: `Huomioitu: ${partialSummary} (Happi ${log.oxygenScore}/5, Voimat ${log.energyScore}/5). Tausta-äly ei pudota painoja eikä muuta kiertoa yhden niukan toiston takia — seuraava kevennys (tai kierto) hoitaa superkompensaation kotiin.${abWheelDomsNote}`,
         nextStepHint:
           wNum === 1
             ? "Jatka täysin normaalisti: pidä 2 täyttä välipäivää ennen Treeni 2:n etukyykkyä."
@@ -206,7 +228,7 @@ export function generateInstantWorkoutFeedback(
           : wNum === 2
           ? `Todella vahva treeni! ${doneSummaryText} tehty (${totalDoneSets}/${totalPlannedSets} sarjaa) – etukyykky, volyymileuka ja räjähtävä nopeuspenkki rakentavat sekä huippuvoimaa että rautaista keskivartaloa.`
           : `Kova viimeistely! ${doneSummaryText} tehty ja koko Kierto ${cycle} on nyt paketissa! Terävät nopeusvedot, kehonhallinta ja keskivartalo pitävät hermoston huippuvireessä.`,
-      physiologicalNote: `Toteutuma: ${totalDoneSets}/${totalPlannedSets} sarjaa (Happi ${log.oxygenScore}/5, Voimat ${log.energyScore}/5). Hyvä tekemisen taso ja puhdas kuorma viety eteenpäin.`,
+      physiologicalNote: `Toteutuma: ${totalDoneSets}/${totalPlannedSets} sarjaa (Happi ${log.oxygenScore}/5, Voimat ${log.energyScore}/5). Hyvä tekemisen taso ja puhdas kuorma viety eteenpäin.${abWheelDomsNote}`,
       nextStepHint:
         wNum === 1
           ? "Nyt täydet 2 välipäivää raskaasta maastavedosta ennen Treeni 2:n etukyykkyä (kevyt kävely tai palauttava PK1-hölkkä sopii väliin)."
