@@ -94,6 +94,69 @@ export function generateInstantWorkoutFeedback(
     const allSetsCompleted =
       totalPlannedSets === 0 || totalDoneSets >= totalPlannedSets;
 
+    // Tunnista sarja, jossa toistot jäivät suunniteltua pienemmiksi (esim. 1/2 × +45 kg)
+    const partialSetDescriptions: string[] = [];
+    for (const ex of log.exercises) {
+      for (const s of ex.sets) {
+        if (s.done === false) continue;
+        const plannedNum = parseFloat(String(s.reps || "").replace(",", "."));
+        const actualNum = parseFloat(
+          String(s.actualReps ?? s.reps ?? "").replace(",", ".")
+        );
+        if (
+          !Number.isNaN(plannedNum) &&
+          !Number.isNaN(actualNum) &&
+          actualNum > 0 &&
+          actualNum < plannedNum
+        ) {
+          const exShort = ex.name.split(" (")[0];
+          const w = s.actualWeightKg ?? s.weightKg;
+          partialSetDescriptions.push(
+            `${exShort} ${actualNum}/${plannedNum} × ${w} kg`
+          );
+        }
+      }
+    }
+
+    const feelingsLower = (log.feelings || "").toLowerCase();
+    const isNearMissOrPartial =
+      deviationReason === "Yksi sarja jäi vajaaksi / hilkulla" ||
+      partialSetDescriptions.length > 0 ||
+      /(vajaa|vajaaksi|hilkulla|melkein)/i.test(feelingsLower);
+
+    if (
+      isNearMissOrPartial &&
+      allSetsCompleted &&
+      log.recoveryStatus === "normaali"
+    ) {
+      const partialSummary =
+        partialSetDescriptions.length > 0
+          ? partialSetDescriptions.join(", ")
+          : "yksittäinen sarja jäi hieman vajaaksi";
+
+      return {
+        id: `fb-${log.id}`,
+        workoutTitle: log.title,
+        category: "strength",
+        badgeText: "Hieno taistelu · Ohjelma jatkuu normaalisti ✓",
+        tone: "positive",
+        headline: `Hyvä veto! Kierto ${cycle} · Treeni ${wNum} kirjattu (${partialSummary}).`,
+        encouragement:
+          "Yksittäinen hilkulle tai toiston vajaaksi jäänyt kova sarja ei haittaa 8 viikon ohjelmaa lainkaan, kun muut sarjat menivät läpi! Raskas ykkönenkin antaa täyden hermostollisen PAP-herätteen seuraaville sarjoille ilman että hermosto palaa loppuun.",
+        physiologicalNote: `Huomioitu: ${partialSummary} (Happi ${log.oxygenScore}/5, Voimat ${log.energyScore}/5). Tausta-äly ei pudota painoja eikä muuta kiertoa yhden niukan toiston takia — seuraava kevennys (tai kierto) hoitaa superkompensaation kotiin.`,
+        nextStepHint:
+          wNum === 1
+            ? "Jatka täysin normaalisti: pidä 2 täyttä välipäivää ennen Treeni 2:n etukyykkyä."
+            : wNum === 2
+            ? "Jatka normaalisti: 1–2 välipäivää ja sitten kierron päättävä Treeni 3."
+            : `Jatka normaalisti kohti Kiertoa ${cycle + 1} – ohjelma pysyy raiteillaan.`,
+        deviationNote:
+          deviationReason && deviationReason !== "Suunnitelman mukaan ✓"
+            ? deviationReason
+            : partialSummary,
+      };
+    }
+
     if (hasDeviation || !allSetsCompleted) {
       const reasonText =
         deviationReason && deviationReason !== "Suunnitelman mukaan ✓"

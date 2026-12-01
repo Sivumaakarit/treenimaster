@@ -564,6 +564,11 @@ export function parseSpokenFeelingsToSelkosuomi(
       mode === "skip"
         ? "Flunssainen olo / nuha"
         : "Huonot unet / palautuminen vajaa";
+  } else if (
+    mode === "strength" &&
+    /(vajaa|vajaaksi|hilkulla|melkein|ei mennyt läpi|jäi kesken)/i.test(lower)
+  ) {
+    suggestedDeviationChip = "Yksi sarja jäi vajaaksi / hilkulla";
   } else if (/(painoi|tukkoinen|raskas)/i.test(lower)) {
     suggestedDeviationChip =
       mode === "run"

@@ -59,6 +59,7 @@ interface TodayWorkoutDraft {
 
 const STRENGTH_DEVIATION_CHIPS = [
   "Suunnitelman mukaan ✓",
+  "Yksi sarja jäi vajaaksi / hilkulla",
   "Painoi / hieman tukkoinen",
   "Alaselkä / nivelet varovasti",
   "Aikapula – tiivistetty treeni",
