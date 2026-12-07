@@ -235,7 +235,7 @@ export function getLocalPrograms(): ProgramWorkout[] {
       c4w1?.exercises?.find((e) => e.code === "DL")?.sets?.length ?? 0;
     const c1w3 = parsed.find((p) => p.id === "cycle-1-workout-3");
     const hasUpdatedCoreChoice = c1w3?.exercises?.some((e) =>
-      e.name.includes("jalkojen nosto")
+      e.name.includes("Voimapyörä tai jalannostot")
     );
     if (parsed.length === 0 || c4DlSetsCount < 3 || !hasUpdatedCoreChoice) {
       window.localStorage.setItem(
@@ -380,7 +380,7 @@ export async function syncInitialDataWithSupabase(
           e.name.includes("putkirullaukset")
         );
         const hasUpdatedCoreChoice = c1w3?.exercises?.some((e) =>
-          e.name.includes("jalkojen nosto")
+          e.name.includes("Voimapyörä tai jalannostot")
         );
         if (
           !speedBench ||

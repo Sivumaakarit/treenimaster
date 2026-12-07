@@ -138,10 +138,10 @@ export function generateInstantWorkoutFeedback(
       }
       return l.exercises.some((e) => {
         const exTxt = `${e.name} ${e.sets.map((s) => s.label).join(" ")}`.toLowerCase();
-        // Älä koskaan tulkitse putkirullauksia tai jalkojen nostoa vatsarullaukseksi
+        // Älä koskaan tulkitse putkirullauksia tai jalannostoja vatsarullaukseksi
         return (
           /(voimapyör|vatsarullaus|rullausvats)/i.test(exTxt) &&
-          !/jalkojen nosto/i.test(exTxt)
+          !/jalkojen nosto|jalannostot|voimapyörä tai jalannostot/i.test(exTxt)
         );
       });
     });

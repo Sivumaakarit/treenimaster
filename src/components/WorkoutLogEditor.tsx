@@ -173,8 +173,8 @@ export function WorkoutLogEditor({
         return {
           ...ex,
           name: isAbWheel
-            ? "Käsilläseisonnat, voimapyörä / vatsarullaus (2 krs), boksihypyt ja putkirullaukset"
-            : "Käsilläseisonnat, jalkojen nosto, boksihypyt ja putkirullaukset",
+            ? "Voimapyörä (2 krs), boksihypyt, käsilläseisonnat ja putkirullaukset"
+            : "Jalannostot, boksihypyt, käsilläseisonnat ja putkirullaukset",
           sets: ex.sets.map((s, idx) =>
             idx === 0
               ? {
