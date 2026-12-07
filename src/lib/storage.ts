@@ -230,7 +230,21 @@ export function getLocalPrograms(): ProgramWorkout[] {
       return INITIAL_PROGRAM_WORKOUTS;
     }
     const parsed = JSON.parse(raw) as ProgramWorkout[];
-    return parsed.length > 0 ? parsed : INITIAL_PROGRAM_WORKOUTS;
+    const c4w1 = parsed.find((p) => p.id === "cycle-4-workout-1");
+    const c4DlSetsCount =
+      c4w1?.exercises?.find((e) => e.code === "DL")?.sets?.length ?? 0;
+    const c1w3 = parsed.find((p) => p.id === "cycle-1-workout-3");
+    const hasUpdatedCoreChoice = c1w3?.exercises?.some((e) =>
+      e.name.includes("jalkojen nosto")
+    );
+    if (parsed.length === 0 || c4DlSetsCount < 3 || !hasUpdatedCoreChoice) {
+      window.localStorage.setItem(
+        STORAGE_KEYS.PROGRAMS,
+        JSON.stringify(INITIAL_PROGRAM_WORKOUTS)
+      );
+      return INITIAL_PROGRAM_WORKOUTS;
+    }
+    return parsed;
   } catch {
     return INITIAL_PROGRAM_WORKOUTS;
   }
@@ -357,10 +371,16 @@ export async function syncInitialDataWithSupabase(
         // Jos Supabasessa on vielä vanha ohjelmarakenne ilman päivitettyjä Treeni 2/3-tietoja, päivitetään se kerran
         const c1w2 = finalPrograms.find((p) => p.id === "cycle-1-workout-2");
         const c1w3 = finalPrograms.find((p) => p.id === "cycle-1-workout-3");
+        const c4w1 = finalPrograms.find((p) => p.id === "cycle-4-workout-1");
+        const c4DlSetsCount =
+          c4w1?.exercises?.find((e) => e.code === "DL")?.sets?.length ?? 0;
         const speedBench = c1w2?.exercises?.find((e) => e.code === "SPEED_B");
         const c1w3SpeedDl = c1w3?.exercises?.find((e) => e.code === "SPEED_DL");
         const hasUpdatedSkill = c1w3?.exercises?.some((e) =>
           e.name.includes("putkirullaukset")
+        );
+        const hasUpdatedCoreChoice = c1w3?.exercises?.some((e) =>
+          e.name.includes("jalkojen nosto")
         );
         if (
           !speedBench ||
@@ -372,7 +392,9 @@ export async function syncInitialDataWithSupabase(
           !c1w3?.coachNotes?.includes("boksihypyt") ||
           c1w3?.title?.includes("Extrapäivä") ||
           c1w3?.structureLabel?.includes("&") ||
-          !hasUpdatedSkill
+          !hasUpdatedSkill ||
+          c4DlSetsCount < 3 ||
+          !hasUpdatedCoreChoice
         ) {
           finalPrograms = INITIAL_PROGRAM_WORKOUTS;
           const updatedRows = finalPrograms.map((p) => ({

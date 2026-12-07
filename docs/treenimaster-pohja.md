@@ -71,10 +71,10 @@ Kierto etenee järjestyksessä ilman kiinteitä viikonpäiviä:
 * **Volyymileuka (Treeni 2):** 1 × max × +15 kg tai +20 kg (rajoille asti)
 
 ### Kierto 4 (Huoltava / kevennys)
-* **Penkkipunnerrus:** 2 × 3 × 72,5 kg
-* **Maastaveto:** 2 × 3 × 130–135 kg
-* **Lisäpainoleuka (Treeni 1):** 2 × 3 × +15 kg
-* **Etukyykky (Treeni 2):** 2 × 3 × 85 kg
+* **Penkkipunnerrus:** 3 × 4 × 77,5 kg
+* **Maastaveto:** 3 × 4 × 140 kg
+* **Lisäpainoleuka (Treeni 1):** 3 × 4 × +20 kg
+* **Etukyykky (Treeni 2):** 3 × 4 × 90 kg
 * **Volyymileuka (Treeni 2):** 1 × 6–8 × +10 kg (kevyt huoltava pumppi, jätä 3–4 toistoa varaa)
 
 ### Kierto 5 (Korotettu kuorma)

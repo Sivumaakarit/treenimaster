@@ -606,6 +606,35 @@ export function TodayWorkoutView({
     );
   };
 
+  const selectAbExerciseVariant = (
+    exerciseId: string,
+    variant: "leg_raise" | "ab_wheel"
+  ) => {
+    setSessionExercises((prev) =>
+      prev.map((ex) => {
+        if (ex.id !== exerciseId) return ex;
+        const isAbWheel = variant === "ab_wheel";
+        return {
+          ...ex,
+          name: isAbWheel
+            ? "Käsilläseisonnat, voimapyörä / vatsarullaus (2 sarjaa), boksihypyt ja putkirullaukset"
+            : "Käsilläseisonnat, jalkojen nosto, boksihypyt ja putkirullaukset",
+          sets: ex.sets.map((s, idx) =>
+            idx === 1
+              ? {
+                  ...s,
+                  label: isAbWheel
+                    ? "Voimapyörä / vatsarullaus (2 sarjaa)"
+                    : "Vatsaliike: Jalkojen nosto",
+                  reps: isAbWheel ? "2 sarjaa" : "2–3 sarjaa",
+                }
+              : s
+          ),
+        };
+      })
+    );
+  };
+
   const resetToPlanned = () => {
     const cloned: ExercisePlan[] = baseWorkout.exercises.map((ex) => ({
       ...ex,
@@ -1644,53 +1673,102 @@ export function TodayWorkoutView({
                   </div>
                 </div>
               ) : isSkillCircuit && firstSet ? (
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5">
-                  <span className="text-xs font-medium text-zinc-300">
-                    Tehtyjen kierrosten määrä (oletus 3):
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    {["2", "3", "4"].map((count) => {
-                      const currentVal = (
-                        firstSet.actualReps ??
-                        firstSet.reps ??
-                        "3"
-                      ).trim();
-                      const active = currentVal === count;
-                      return (
-                        <button
-                          key={count}
-                          type="button"
-                          onClick={() =>
-                            updateSetField(
-                              exercise.id,
-                              firstSet.id,
-                              "actualReps",
-                              count
-                            )
-                          }
-                          className={`apple-press rounded-lg px-2.5 py-1 text-xs font-semibold border transition ${active
-                            ? "bg-[#30D158]/25 border-[#30D158]/60 text-[#30D158]"
-                            : "bg-black/40 border-white/12 text-zinc-300 hover:bg-white/10"
-                            }`}
-                        >
-                          {count} krs
-                        </button>
-                      );
-                    })}
-                    <input
-                      aria-label="Kierrosten määrä"
-                      type="text"
-                      value={firstSet.actualReps ?? firstSet.reps}
-                      onChange={(e) =>
-                        updateSetField(
-                          exercise.id,
-                          firstSet.id,
-                          "actualReps",
-                          e.target.value
-                        )
-                      }
-                      className="w-12 rounded-lg border border-white/15 bg-black/50 px-2 py-1 text-center text-xs font-semibold text-white focus:border-[#0A84FF] focus:outline-none"
-                    />
+                <div className="mt-3 space-y-2.5 rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2.5">
+                    <span className="text-xs font-medium text-zinc-300">
+                      Tehtyjen kierrosten määrä (oletus 3):
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {["2", "3", "4"].map((count) => {
+                        const currentVal = (
+                          firstSet.actualReps ??
+                          firstSet.reps ??
+                          "3"
+                        ).trim();
+                        const active = currentVal === count;
+                        return (
+                          <button
+                            key={count}
+                            type="button"
+                            onClick={() =>
+                              updateSetField(
+                                exercise.id,
+                                firstSet.id,
+                                "actualReps",
+                                count
+                              )
+                            }
+                            className={`apple-press rounded-lg px-2.5 py-1 text-xs font-semibold border transition ${active
+                              ? "bg-[#30D158]/25 border-[#30D158]/60 text-[#30D158]"
+                              : "bg-black/40 border-white/12 text-zinc-300 hover:bg-white/10"
+                              }`}
+                          >
+                            {count} krs
+                          </button>
+                        );
+                      })}
+                      <input
+                        aria-label="Kierrosten määrä"
+                        type="text"
+                        value={firstSet.actualReps ?? firstSet.reps}
+                        onChange={(e) =>
+                          updateSetField(
+                            exercise.id,
+                            firstSet.id,
+                            "actualReps",
+                            e.target.value
+                          )
+                        }
+                        className="w-12 rounded-lg border border-white/15 bg-black/50 px-2 py-1 text-center text-xs font-semibold text-white focus:border-[#0A84FF] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Vatsaliikkeen valinta: Jalkojen nosto vs. Voimapyörä / rullaus */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+                    <span className="text-xs font-medium text-zinc-300">
+                      Vatsaliike:
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {(() => {
+                        const isAbWheelSelected = /(voimapyör|vatsarullaus)/i.test(
+                          `${exercise.name} ${exercise.sets[1]?.label || ""}`
+                        );
+                        return (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                selectAbExerciseVariant(
+                                  exercise.id,
+                                  "leg_raise"
+                                )
+                              }
+                              className={`apple-press rounded-lg px-2.5 py-1 text-xs font-semibold border transition ${
+                                !isAbWheelSelected
+                                  ? "bg-[#30D158]/25 border-[#30D158]/60 text-[#30D158]"
+                                  : "bg-black/40 border-white/12 text-zinc-300 hover:bg-white/10"
+                              }`}
+                            >
+                              Jalkojen nosto
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                selectAbExerciseVariant(exercise.id, "ab_wheel")
+                              }
+                              className={`apple-press rounded-lg px-2.5 py-1 text-xs font-semibold border transition ${
+                                isAbWheelSelected
+                                  ? "bg-[#0A84FF]/25 border-[#64D2FF]/60 text-[#64D2FF]"
+                                  : "bg-black/40 border-white/12 text-zinc-300 hover:bg-white/10"
+                              }`}
+                            >
+                              Voimapyörä / rullaus
+                            </button>
+                          </>
+                        );
+                      })()}
+                    </div>
                   </div>
                 </div>
               ) : isSingleCheckExercise ? null : (

@@ -125,7 +125,7 @@ export function generateInstantWorkoutFeedback(
       return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
     })();
     const mentionsAbSoreness =
-      /(rullaus|voimapyör|vatsat kipe|vatsa kipe|vatsalihas.*kipe|vatsat arka|vatsa arka)/i.test(
+      /(voimapyör|vatsarullaus|rullausvats|vatsat kipe|vatsa kipe|vatsalihas.*kipe|vatsat arka|vatsa arka)/i.test(
         feelingsLower
       );
     const hasRecentAbWheelInLogs = allLogs.some((l) => {
@@ -133,8 +133,17 @@ export function generateInstantWorkoutFeedback(
       if (l.performedDate < fourDaysAgo || l.performedDate > log.performedDate) {
         return false;
       }
-      const txt = `${l.title} ${l.feelings} ${l.exercises.map((e) => e.name).join(" ")}`.toLowerCase();
-      return /(rullaus|voimapyör)/i.test(txt);
+      if (/(voimapyör|vatsarullaus|rullausvats)/i.test(l.feelings || "")) {
+        return true;
+      }
+      return l.exercises.some((e) => {
+        const exTxt = `${e.name} ${e.sets.map((s) => s.label).join(" ")}`.toLowerCase();
+        // Älä koskaan tulkitse putkirullauksia tai jalkojen nostoa vatsarullaukseksi
+        return (
+          /(voimapyör|vatsarullaus|rullausvats)/i.test(exTxt) &&
+          !/jalkojen nosto/i.test(exTxt)
+        );
+      });
     });
     const abWheelDomsNote =
       mentionsAbSoreness || hasRecentAbWheelInLogs
