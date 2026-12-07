@@ -608,12 +608,14 @@ export function TodayWorkoutView({
 
   const selectAbExerciseVariant = (
     exerciseId: string,
-    variant: "leg_raise" | "ab_wheel"
+    variant: "leg_raise" | "ab_wheel",
+    legRaiseSets?: "2 sarjaa" | "3 sarjaa"
   ) => {
     setSessionExercises((prev) =>
       prev.map((ex) => {
         if (ex.id !== exerciseId) return ex;
         const isAbWheel = variant === "ab_wheel";
+        const repsVal = isAbWheel ? "2 sarjaa" : legRaiseSets || "2 sarjaa";
         return {
           ...ex,
           name: isAbWheel
@@ -626,7 +628,8 @@ export function TodayWorkoutView({
                   label: isAbWheel
                     ? "Voimapyörä / vatsarullaus (2 sarjaa)"
                     : "Vatsaliike: Jalkojen nosto",
-                  reps: isAbWheel ? "2 sarjaa" : "2–3 sarjaa",
+                  reps: repsVal,
+                  actualReps: repsVal,
                 }
               : s
           ),
@@ -1724,51 +1727,97 @@ export function TodayWorkoutView({
                     </div>
                   </div>
 
-                  {/* Vatsaliikkeen valinta: Jalkojen nosto vs. Voimapyörä / rullaus */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
-                    <span className="text-xs font-medium text-zinc-300">
-                      Vatsaliike:
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      {(() => {
-                        const isAbWheelSelected = /(voimapyör|vatsarullaus)/i.test(
-                          `${exercise.name} ${exercise.sets[1]?.label || ""}`
-                        );
-                        return (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                selectAbExerciseVariant(
-                                  exercise.id,
-                                  "leg_raise"
-                                )
-                              }
-                              className={`apple-press rounded-lg px-2.5 py-1 text-xs font-semibold border transition ${
-                                !isAbWheelSelected
-                                  ? "bg-[#30D158]/25 border-[#30D158]/60 text-[#30D158]"
-                                  : "bg-black/40 border-white/12 text-zinc-300 hover:bg-white/10"
-                              }`}
-                            >
-                              Jalkojen nosto
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                selectAbExerciseVariant(exercise.id, "ab_wheel")
-                              }
-                              className={`apple-press rounded-lg px-2.5 py-1 text-xs font-semibold border transition ${
-                                isAbWheelSelected
-                                  ? "bg-[#0A84FF]/25 border-[#64D2FF]/60 text-[#64D2FF]"
-                                  : "bg-black/40 border-white/12 text-zinc-300 hover:bg-white/10"
-                              }`}
-                            >
-                              Voimapyörä / rullaus
-                            </button>
-                          </>
-                        );
-                      })()}
+                  {/* Vatsaliikkeen valinta: Jalkojen nosto (2/3 sarjaa) vs. Voimapyörä (aina 2 sarjaa) */}
+                  <div className="space-y-2 pt-2 border-t border-white/10">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-medium text-zinc-300">
+                        Vatsaliike:
+                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {(() => {
+                          const absSet = exercise.sets[1];
+                          const isAbWheelSelected = /(voimapyör|vatsarullaus)/i.test(
+                            `${exercise.name} ${absSet?.label || ""}`
+                          );
+                          return (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  selectAbExerciseVariant(
+                                    exercise.id,
+                                    "leg_raise"
+                                  )
+                                }
+                                className={`apple-press rounded-lg px-2.5 py-1 text-xs font-semibold border transition ${
+                                  !isAbWheelSelected
+                                    ? "bg-[#30D158]/25 border-[#30D158]/60 text-[#30D158]"
+                                    : "bg-black/40 border-white/12 text-zinc-300 hover:bg-white/10"
+                                }`}
+                              >
+                                Jalkojen nosto
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  selectAbExerciseVariant(
+                                    exercise.id,
+                                    "ab_wheel"
+                                  )
+                                }
+                                className={`apple-press rounded-lg px-2.5 py-1 text-xs font-semibold border transition ${
+                                  isAbWheelSelected
+                                    ? "bg-[#0A84FF]/25 border-[#64D2FF]/60 text-[#64D2FF]"
+                                    : "bg-black/40 border-white/12 text-zinc-300 hover:bg-white/10"
+                                }`}
+                              >
+                                Voimapyörä (2 sarjaa)
+                              </button>
+                            </>
+                          );
+                        })()}
+                      </div>
                     </div>
+
+                    {!/(voimapyör|vatsarullaus)/i.test(
+                      `${exercise.name} ${exercise.sets[1]?.label || ""}`
+                    ) && (
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-zinc-400">
+                          Jalkojen nosto – sarjamäärä:
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          {(["2 sarjaa", "3 sarjaa"] as const).map((sr) => {
+                            const currentAbsReps = (
+                              exercise.sets[1]?.actualReps ??
+                              exercise.sets[1]?.reps ??
+                              "2 sarjaa"
+                            ).trim();
+                            const active = currentAbsReps === sr;
+                            return (
+                              <button
+                                key={sr}
+                                type="button"
+                                onClick={() =>
+                                  selectAbExerciseVariant(
+                                    exercise.id,
+                                    "leg_raise",
+                                    sr
+                                  )
+                                }
+                                className={`apple-press rounded-lg px-2.5 py-1 text-xs font-semibold border transition ${
+                                  active
+                                    ? "bg-[#30D158]/25 border-[#30D158]/60 text-[#30D158]"
+                                    : "bg-black/40 border-white/12 text-zinc-300 hover:bg-white/10"
+                                }`}
+                              >
+                                {sr}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               ) : isSingleCheckExercise ? null : (

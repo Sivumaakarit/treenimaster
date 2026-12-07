@@ -158,6 +158,55 @@ export function WorkoutLogEditor({
     }));
   };
 
+  const selectSkillAbVariant = (
+    exId: string,
+    variant: "leg_raise" | "ab_wheel",
+    setsLabel?: "2 sarjaa" | "3 sarjaa"
+  ) => {
+    setDraft((prev) => ({
+      ...prev,
+      exercises: prev.exercises.map((ex) => {
+        if (ex.id !== exId) return ex;
+        const isAbWheel = variant === "ab_wheel";
+        const repsVal = isAbWheel ? "2 sarjaa" : setsLabel || "2 sarjaa";
+        return {
+          ...ex,
+          name: isAbWheel
+            ? "Käsilläseisonnat, voimapyörä / vatsarullaus (2 sarjaa), boksihypyt ja putkirullaukset"
+            : "Käsilläseisonnat, jalkojen nosto, boksihypyt ja putkirullaukset",
+          sets: ex.sets.map((s, idx) =>
+            idx === 1
+              ? {
+                  ...s,
+                  label: isAbWheel
+                    ? "Voimapyörä / vatsarullaus (2 sarjaa)"
+                    : "Vatsaliike: Jalkojen nosto",
+                  reps: repsVal,
+                  actualReps: repsVal,
+                  weightKg: "Kehonpaino",
+                  actualWeightKg: "Kehonpaino",
+                }
+              : s
+          ),
+        };
+      }),
+    }));
+  };
+
+  const toggleSkillHumanFlag = (exId: string) => {
+    setDraft((prev) => ({
+      ...prev,
+      exercises: prev.exercises.map((ex) => {
+        if (ex.id !== exId) return ex;
+        const isDone = ex.sets.every((s) => s.done !== false);
+        return {
+          ...ex,
+          sets: ex.sets.map((s) => ({ ...s, done: !isDone })),
+        };
+      }),
+    }));
+  };
+
   const handleSave = () => {
     const finalApplied = applyDistanceKmToTitleAndFeelings(
       draft.title,
@@ -361,52 +410,201 @@ export function WorkoutLogEditor({
             Muokkaa suoritettuja sarjoja ja painoja (kg):
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-            {draft.exercises.map((ex) => (
-              <div
-                key={ex.id}
-                className="rounded-xl bg-white/[0.03] border border-white/10 p-2.5 space-y-1.5"
-              >
-                <div className="text-xs font-bold text-white">{ex.name}</div>
-                {ex.sets.map((s) => (
+            {draft.exercises.map((ex) => {
+              const isHumanFlag =
+                ex.id.includes("human-flag") ||
+                ex.name.toLowerCase().includes("human flag");
+              const isBodyweightSkill =
+                ex.code === "SKILL" ||
+                ex.sets.every(
+                  (s) => (s.actualWeightKg || s.weightKg) === "Kehonpaino"
+                );
+
+              if (isHumanFlag) {
+                const hfDone = ex.sets.every((s) => s.done !== false);
+                return (
                   <div
-                    key={s.id}
-                    className="flex items-center gap-1.5 text-xs"
+                    key={ex.id}
+                    className="rounded-xl bg-white/[0.03] border border-white/10 p-2.5 flex items-center justify-between gap-2"
                   >
-                    <span className="text-[10px] text-zinc-400 w-5">
-                      #{s.setNumber}
-                    </span>
-                    <input
-                      type="text"
-                      value={s.actualReps || s.reps}
-                      onChange={(e) =>
-                        updateExerciseSet(
-                          ex.id,
-                          s.id,
-                          "actualReps",
-                          e.target.value
-                        )
-                      }
-                      className="w-11 rounded-lg bg-black/60 border border-white/15 px-1.5 py-0.5 text-center text-xs font-bold text-white"
-                    />
-                    <span className="text-zinc-500">×</span>
-                    <input
-                      type="text"
-                      value={s.actualWeightKg || s.weightKg}
-                      onChange={(e) =>
-                        updateExerciseSet(
-                          ex.id,
-                          s.id,
-                          "actualWeightKg",
-                          e.target.value
-                        )
-                      }
-                      className="flex-1 min-w-0 rounded-lg bg-black/60 border border-white/15 px-1.5 py-0.5 text-center text-xs font-bold text-[#30D158]"
-                    />
-                    <span className="text-[10px] text-zinc-400">kg</span>
+                    <div className="text-xs font-bold text-white">
+                      {ex.name}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => toggleSkillHumanFlag(ex.id)}
+                      className={`apple-press shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold border transition ${
+                        hfDone
+                          ? "bg-[#30D158]/25 border-[#30D158]/60 text-[#30D158]"
+                          : "bg-black/50 border-white/15 text-zinc-300"
+                      }`}
+                    >
+                      {hfDone ? "Tehty ✓" : "Ei tehty"}
+                    </button>
                   </div>
-                ))}
-              </div>
-            ))}
+                );
+              }
+
+              if (isBodyweightSkill && ex.sets.length >= 2) {
+                const roundsSet = ex.sets[0];
+                const absSet = ex.sets[1];
+                const roundsVal = (
+                  roundsSet.actualReps ||
+                  roundsSet.reps ||
+                  "3"
+                ).trim();
+                const isAbWheel = /(voimapyör|vatsarullaus)/i.test(
+                  `${ex.name} ${absSet?.label || ""}`
+                );
+                const absRepsVal = (
+                  absSet?.actualReps ||
+                  absSet?.reps ||
+                  "2 sarjaa"
+                ).trim();
+
+                return (
+                  <div
+                    key={ex.id}
+                    className="rounded-xl bg-white/[0.03] border border-white/10 p-2.5 space-y-2"
+                  >
+                    <div className="text-xs font-bold text-white leading-snug">
+                      {ex.name}
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="text-[11px] text-zinc-400">
+                        Kierrokset:
+                      </span>
+                      <div className="flex items-center gap-1">
+                        {["2", "3", "4"].map((c) => (
+                          <button
+                            key={c}
+                            type="button"
+                            onClick={() =>
+                              updateExerciseSet(
+                                ex.id,
+                                roundsSet.id,
+                                "actualReps",
+                                c
+                              )
+                            }
+                            className={`apple-press rounded-md px-2 py-0.5 text-[11px] font-semibold border ${
+                              roundsVal === c
+                                ? "bg-[#30D158]/25 border-[#30D158]/60 text-[#30D158]"
+                                : "bg-black/50 border-white/15 text-zinc-300"
+                            }`}
+                          >
+                            {c} krs
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-white/10">
+                      <span className="text-[11px] text-zinc-400">Vatsat:</span>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            selectSkillAbVariant(ex.id, "leg_raise")
+                          }
+                          className={`apple-press rounded-md px-2 py-0.5 text-[11px] font-semibold border ${
+                            !isAbWheel
+                              ? "bg-[#30D158]/25 border-[#30D158]/60 text-[#30D158]"
+                              : "bg-black/50 border-white/15 text-zinc-300"
+                          }`}
+                        >
+                          Jalkojen nosto
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            selectSkillAbVariant(ex.id, "ab_wheel")
+                          }
+                          className={`apple-press rounded-md px-2 py-0.5 text-[11px] font-semibold border ${
+                            isAbWheel
+                              ? "bg-[#0A84FF]/25 border-[#64D2FF]/60 text-[#64D2FF]"
+                              : "bg-black/50 border-white/15 text-zinc-300"
+                          }`}
+                        >
+                          Voimapyörä (2 sarjaa)
+                        </button>
+                      </div>
+                    </div>
+                    {!isAbWheel && (
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <span className="text-[11px] text-zinc-400">
+                          Jalkojen nosto:
+                        </span>
+                        <div className="flex items-center gap-1">
+                          {(["2 sarjaa", "3 sarjaa"] as const).map((sr) => (
+                            <button
+                              key={sr}
+                              type="button"
+                              onClick={() =>
+                                selectSkillAbVariant(ex.id, "leg_raise", sr)
+                              }
+                              className={`apple-press rounded-md px-2 py-0.5 text-[11px] font-semibold border ${
+                                absRepsVal === sr
+                                  ? "bg-[#30D158]/25 border-[#30D158]/60 text-[#30D158]"
+                                  : "bg-black/50 border-white/15 text-zinc-300"
+                              }`}
+                            >
+                              {sr}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+
+              return (
+                <div
+                  key={ex.id}
+                  className="rounded-xl bg-white/[0.03] border border-white/10 p-2.5 space-y-1.5"
+                >
+                  <div className="text-xs font-bold text-white">{ex.name}</div>
+                  {ex.sets.map((s) => (
+                    <div
+                      key={s.id}
+                      className="flex items-center gap-1.5 text-xs"
+                    >
+                      <span className="text-[10px] text-zinc-400 w-5">
+                        #{s.setNumber}
+                      </span>
+                      <input
+                        type="text"
+                        value={s.actualReps || s.reps}
+                        onChange={(e) =>
+                          updateExerciseSet(
+                            ex.id,
+                            s.id,
+                            "actualReps",
+                            e.target.value
+                          )
+                        }
+                        className="w-12 rounded-lg bg-black/60 border border-white/15 px-1.5 py-0.5 text-center text-xs font-bold text-white"
+                      />
+                      <span className="text-zinc-500">×</span>
+                      <input
+                        type="text"
+                        value={s.actualWeightKg || s.weightKg}
+                        onChange={(e) =>
+                          updateExerciseSet(
+                            ex.id,
+                            s.id,
+                            "actualWeightKg",
+                            e.target.value
+                          )
+                        }
+                        className="flex-1 min-w-0 rounded-lg bg-black/60 border border-white/15 px-1.5 py-0.5 text-center text-xs font-bold text-[#30D158]"
+                      />
+                      <span className="text-[10px] text-zinc-400">kg</span>
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -432,7 +630,8 @@ export function WorkoutLogEditor({
                   : txt;
                 handlePolishToSelkosuomi(nextText);
               }}
-              label="Sanele / lisää km"
+              label="Sanele"
+              compact
             />
           </div>
         </div>
