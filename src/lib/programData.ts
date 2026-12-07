@@ -889,20 +889,20 @@ export const INITIAL_PROGRAM_WORKOUTS: ProgramWorkout[] = CYCLE_SPECS.flatMap(
           : c >= 9
           ? `Viikko ${c} · Treeni 3 (C-päivä)`
           : `Kierto ${c} · Treeni 3 (C-päivä)`,
-      subtitle: "Nopeusmaastaveto, käsilläseisonta ja keskivartalo",
+      subtitle: "Nopeusmaastaveto, vatsat, käsilläseisonta ja putkirullaukset",
       structureLabel:
         c === 11 || c === 12
           ? "Täysi lepo ennen testiviikkoa"
           : spec.isDeload
           ? "Huoltava nopeusmaastaveto ja keskivartalo"
-          : "Nopeusmaastaveto, käsilläseisonta, vatsat ja Human Flag",
+          : "Nopeusmaastaveto, vatsat, boksihypyt, käsilläseisonnat, rullaukset ja Human Flag",
       restDaysAfterMin: 1,
       restDaysAfterMax: 2,
       restBetweenSets: "1–2 min",
       coachNotes:
         c === 11
           ? "Treeni 3 jätetään kokonaan väliin. Täysi lepo ennen ennätysviikkoa."
-          : "Nopeusmaastaveto, boksihypyt, käsilläseisonta ja vatsarullaukset/keskivartalon nostot sekä valinnainen Human Flag. Lepo 1–2 päivää ennen uuden kierron alkua.",
+          : "Nopeusmaastaveto, voimapyörä tai jalannostot, boksihypyt, käsilläseisonnat ja putkirullaukset sekä valinnainen Human Flag. Lepo 1–2 päivää ennen uuden kierron alkua.",
       exercises: buildSpeedDayExercises(c, spec.isDeload),
     };
 

@@ -756,15 +756,30 @@ export function CalendarView({
                                     {ex.name}
                                   </div>
                                   <div className="mt-1 flex flex-wrap gap-1.5">
-                                    {ex.sets.map((s) => (
-                                      <span
-                                        key={s.id}
-                                        className="inline-flex items-center rounded-md bg-[#0A84FF]/15 px-2 py-0.5 text-[11px] font-medium text-[#64D2FF]"
-                                      >
-                                        {s.actualReps || s.reps} ×{" "}
-                                        {s.actualWeightKg || s.weightKg} kg
-                                      </span>
-                                    ))}
+                                    {ex.sets.map((s) => {
+                                      const repsText = s.actualReps || s.reps;
+                                      const weightText =
+                                        s.actualWeightKg || s.weightKg;
+                                      const isBodyweight =
+                                        weightText === "Kehonpaino";
+                                      const labelText = isBodyweight
+                                        ? repsText === "Valinnainen"
+                                          ? s.done === false
+                                            ? "Ei tehty"
+                                            : "Tehty ✓"
+                                          : /^\d+$/.test(repsText.trim())
+                                          ? `${repsText.trim()} krs`
+                                          : repsText
+                                        : `${repsText} × ${weightText} kg`;
+                                      return (
+                                        <span
+                                          key={s.id}
+                                          className="inline-flex items-center rounded-md bg-[#0A84FF]/15 px-2 py-0.5 text-[11px] font-medium text-[#64D2FF]"
+                                        >
+                                          {labelText}
+                                        </span>
+                                      );
+                                    })}
                                   </div>
                                 </div>
                               ))}
