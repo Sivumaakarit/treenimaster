@@ -609,27 +609,34 @@ export function TodayWorkoutView({
   const selectAbExerciseVariant = (
     exerciseId: string,
     variant: "leg_raise" | "ab_wheel",
-    legRaiseSets?: "2 sarjaa" | "3 sarjaa"
+    setsCount?: "2" | "3"
   ) => {
     setSessionExercises((prev) =>
       prev.map((ex) => {
         if (ex.id !== exerciseId) return ex;
         const isAbWheel = variant === "ab_wheel";
-        const repsVal = isAbWheel ? "2 sarjaa" : legRaiseSets || "2 sarjaa";
+        const count = isAbWheel ? "2" : setsCount || "2";
+        const repsLabel = `${count} sarjaa`;
         return {
           ...ex,
           name: isAbWheel
-            ? "Käsilläseisonnat, voimapyörä / vatsarullaus (2 sarjaa), boksihypyt ja putkirullaukset"
+            ? "Käsilläseisonnat, voimapyörä / vatsarullaus (2 krs), boksihypyt ja putkirullaukset"
             : "Käsilläseisonnat, jalkojen nosto, boksihypyt ja putkirullaukset",
           sets: ex.sets.map((s, idx) =>
-            idx === 1
+            idx === 0
+              ? {
+                  ...s,
+                  reps: count,
+                  actualReps: count,
+                }
+              : idx === 1
               ? {
                   ...s,
                   label: isAbWheel
                     ? "Voimapyörä / vatsarullaus (2 sarjaa)"
                     : "Vatsaliike: Jalkojen nosto",
-                  reps: repsVal,
-                  actualReps: repsVal,
+                  reps: repsLabel,
+                  actualReps: repsLabel,
                 }
               : s
           ),
@@ -1677,148 +1684,96 @@ export function TodayWorkoutView({
                 </div>
               ) : isSkillCircuit && firstSet ? (
                 <div className="mt-3 space-y-2.5 rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-medium text-zinc-300">
-                      Tehtyjen kierrosten määrä (oletus 3):
+                      Vatsaliike:
                     </span>
-                    <div className="flex items-center gap-1.5">
-                      {["2", "3", "4"].map((count) => {
-                        const currentVal = (
-                          firstSet.actualReps ??
-                          firstSet.reps ??
-                          "3"
-                        ).trim();
-                        const active = currentVal === count;
-                        return (
-                          <button
-                            key={count}
-                            type="button"
-                            onClick={() =>
-                              updateSetField(
-                                exercise.id,
-                                firstSet.id,
-                                "actualReps",
-                                count
-                              )
-                            }
-                            className={`apple-press rounded-lg px-2.5 py-1 text-xs font-semibold border transition ${active
-                              ? "bg-[#30D158]/25 border-[#30D158]/60 text-[#30D158]"
-                              : "bg-black/40 border-white/12 text-zinc-300 hover:bg-white/10"
-                              }`}
-                          >
-                            {count} krs
-                          </button>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {(() => {
+                        const absSet = exercise.sets[1];
+                        const isAbWheelSelected = /(voimapyör|vatsarullaus)/i.test(
+                          `${exercise.name} ${absSet?.label || ""}`
                         );
-                      })}
-                      <input
-                        aria-label="Kierrosten määrä"
-                        type="text"
-                        value={firstSet.actualReps ?? firstSet.reps}
-                        onChange={(e) =>
-                          updateSetField(
-                            exercise.id,
-                            firstSet.id,
-                            "actualReps",
-                            e.target.value
-                          )
-                        }
-                        className="w-12 rounded-lg border border-white/15 bg-black/50 px-2 py-1 text-center text-xs font-semibold text-white focus:border-[#0A84FF] focus:outline-none"
-                      />
+                        return (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                selectAbExerciseVariant(
+                                  exercise.id,
+                                  "leg_raise"
+                                )
+                              }
+                              className={`apple-press rounded-lg px-2.5 py-1 text-xs font-semibold border transition ${
+                                !isAbWheelSelected
+                                  ? "bg-[#30D158]/25 border-[#30D158]/60 text-[#30D158]"
+                                  : "bg-black/40 border-white/12 text-zinc-300 hover:bg-white/10"
+                              }`}
+                            >
+                              Jalkojen nosto
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                selectAbExerciseVariant(
+                                  exercise.id,
+                                  "ab_wheel",
+                                  "2"
+                                )
+                              }
+                              className={`apple-press rounded-lg px-2.5 py-1 text-xs font-semibold border transition ${
+                                isAbWheelSelected
+                                  ? "bg-[#30D158]/25 border-[#30D158]/60 text-[#30D158]"
+                                  : "bg-black/40 border-white/12 text-zinc-300 hover:bg-white/10"
+                              }`}
+                            >
+                              Voimapyörä (2 krs)
+                            </button>
+                          </>
+                        );
+                      })()}
                     </div>
                   </div>
 
-                  {/* Vatsaliikkeen valinta: Jalkojen nosto (2/3 sarjaa) vs. Voimapyörä (aina 2 sarjaa) */}
-                  <div className="space-y-2 pt-2 border-t border-white/10">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-medium text-zinc-300">
-                        Vatsaliike:
+                  {!/(voimapyör|vatsarullaus)/i.test(
+                    `${exercise.name} ${exercise.sets[1]?.label || ""}`
+                  ) && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+                      <span className="text-xs font-medium text-zinc-400">
+                        Kierrokset / sarjat:
                       </span>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {(() => {
-                          const absSet = exercise.sets[1];
-                          const isAbWheelSelected = /(voimapyör|vatsarullaus)/i.test(
-                            `${exercise.name} ${absSet?.label || ""}`
-                          );
+                      <div className="flex items-center gap-1.5">
+                        {(["2", "3"] as const).map((cnt) => {
+                          const currentRounds = (
+                            firstSet.actualReps ??
+                            firstSet.reps ??
+                            "2"
+                          ).trim();
+                          const active = currentRounds === cnt;
                           return (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  selectAbExerciseVariant(
-                                    exercise.id,
-                                    "leg_raise"
-                                  )
-                                }
-                                className={`apple-press rounded-lg px-2.5 py-1 text-xs font-semibold border transition ${
-                                  !isAbWheelSelected
-                                    ? "bg-[#30D158]/25 border-[#30D158]/60 text-[#30D158]"
-                                    : "bg-black/40 border-white/12 text-zinc-300 hover:bg-white/10"
-                                }`}
-                              >
-                                Jalkojen nosto
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  selectAbExerciseVariant(
-                                    exercise.id,
-                                    "ab_wheel"
-                                  )
-                                }
-                                className={`apple-press rounded-lg px-2.5 py-1 text-xs font-semibold border transition ${
-                                  isAbWheelSelected
-                                    ? "bg-[#0A84FF]/25 border-[#64D2FF]/60 text-[#64D2FF]"
-                                    : "bg-black/40 border-white/12 text-zinc-300 hover:bg-white/10"
-                                }`}
-                              >
-                                Voimapyörä (2 sarjaa)
-                              </button>
-                            </>
+                            <button
+                              key={cnt}
+                              type="button"
+                              onClick={() =>
+                                selectAbExerciseVariant(
+                                  exercise.id,
+                                  "leg_raise",
+                                  cnt
+                                )
+                              }
+                              className={`apple-press rounded-lg px-2.5 py-1 text-xs font-semibold border transition ${
+                                active
+                                  ? "bg-[#30D158]/25 border-[#30D158]/60 text-[#30D158]"
+                                  : "bg-black/40 border-white/12 text-zinc-300 hover:bg-white/10"
+                              }`}
+                            >
+                              {cnt} krs
+                            </button>
                           );
-                        })()}
+                        })}
                       </div>
                     </div>
-
-                    {!/(voimapyör|vatsarullaus)/i.test(
-                      `${exercise.name} ${exercise.sets[1]?.label || ""}`
-                    ) && (
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-medium text-zinc-400">
-                          Jalkojen nosto – sarjamäärä:
-                        </span>
-                        <div className="flex items-center gap-1.5">
-                          {(["2 sarjaa", "3 sarjaa"] as const).map((sr) => {
-                            const currentAbsReps = (
-                              exercise.sets[1]?.actualReps ??
-                              exercise.sets[1]?.reps ??
-                              "2 sarjaa"
-                            ).trim();
-                            const active = currentAbsReps === sr;
-                            return (
-                              <button
-                                key={sr}
-                                type="button"
-                                onClick={() =>
-                                  selectAbExerciseVariant(
-                                    exercise.id,
-                                    "leg_raise",
-                                    sr
-                                  )
-                                }
-                                className={`apple-press rounded-lg px-2.5 py-1 text-xs font-semibold border transition ${
-                                  active
-                                    ? "bg-[#30D158]/25 border-[#30D158]/60 text-[#30D158]"
-                                    : "bg-black/40 border-white/12 text-zinc-300 hover:bg-white/10"
-                                }`}
-                              >
-                                {sr}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                  )}
                 </div>
               ) : isSingleCheckExercise ? null : (
                 /* Sarjarivit: valintaruutu + muokattavat toistot & kilot */

@@ -161,28 +161,35 @@ export function WorkoutLogEditor({
   const selectSkillAbVariant = (
     exId: string,
     variant: "leg_raise" | "ab_wheel",
-    setsLabel?: "2 sarjaa" | "3 sarjaa"
+    setsCount?: "2" | "3"
   ) => {
     setDraft((prev) => ({
       ...prev,
       exercises: prev.exercises.map((ex) => {
         if (ex.id !== exId) return ex;
         const isAbWheel = variant === "ab_wheel";
-        const repsVal = isAbWheel ? "2 sarjaa" : setsLabel || "2 sarjaa";
+        const count = isAbWheel ? "2" : setsCount || "2";
+        const repsLabel = `${count} sarjaa`;
         return {
           ...ex,
           name: isAbWheel
-            ? "Käsilläseisonnat, voimapyörä / vatsarullaus (2 sarjaa), boksihypyt ja putkirullaukset"
+            ? "Käsilläseisonnat, voimapyörä / vatsarullaus (2 krs), boksihypyt ja putkirullaukset"
             : "Käsilläseisonnat, jalkojen nosto, boksihypyt ja putkirullaukset",
           sets: ex.sets.map((s, idx) =>
-            idx === 1
+            idx === 0
+              ? {
+                  ...s,
+                  reps: count,
+                  actualReps: count,
+                }
+              : idx === 1
               ? {
                   ...s,
                   label: isAbWheel
                     ? "Voimapyörä / vatsarullaus (2 sarjaa)"
                     : "Vatsaliike: Jalkojen nosto",
-                  reps: repsVal,
-                  actualReps: repsVal,
+                  reps: repsLabel,
+                  actualReps: repsLabel,
                   weightKg: "Kehonpaino",
                   actualWeightKg: "Kehonpaino",
                 }
@@ -451,16 +458,11 @@ export function WorkoutLogEditor({
                 const roundsVal = (
                   roundsSet.actualReps ||
                   roundsSet.reps ||
-                  "3"
+                  "2"
                 ).trim();
                 const isAbWheel = /(voimapyör|vatsarullaus)/i.test(
                   `${ex.name} ${absSet?.label || ""}`
                 );
-                const absRepsVal = (
-                  absSet?.actualReps ||
-                  absSet?.reps ||
-                  "2 sarjaa"
-                ).trim();
 
                 return (
                   <div
@@ -470,34 +472,6 @@ export function WorkoutLogEditor({
                     <div className="text-xs font-bold text-white leading-snug">
                       {ex.name}
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <span className="text-[11px] text-zinc-400">
-                        Kierrokset:
-                      </span>
-                      <div className="flex items-center gap-1">
-                        {["2", "3", "4"].map((c) => (
-                          <button
-                            key={c}
-                            type="button"
-                            onClick={() =>
-                              updateExerciseSet(
-                                ex.id,
-                                roundsSet.id,
-                                "actualReps",
-                                c
-                              )
-                            }
-                            className={`apple-press rounded-md px-2 py-0.5 text-[11px] font-semibold border ${
-                              roundsVal === c
-                                ? "bg-[#30D158]/25 border-[#30D158]/60 text-[#30D158]"
-                                : "bg-black/50 border-white/15 text-zinc-300"
-                            }`}
-                          >
-                            {c} krs
-                          </button>
-                        ))}
-                      </div>
-                    </div>
                     <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-white/10">
                       <span className="text-[11px] text-zinc-400">Vatsat:</span>
                       <div className="flex flex-wrap items-center gap-1">
@@ -506,7 +480,7 @@ export function WorkoutLogEditor({
                           onClick={() =>
                             selectSkillAbVariant(ex.id, "leg_raise")
                           }
-                          className={`apple-press rounded-md px-2 py-0.5 text-[11px] font-semibold border ${
+                          className={`apple-press rounded-md px-2.5 py-1 text-[11px] font-semibold border transition ${
                             !isAbWheel
                               ? "bg-[#30D158]/25 border-[#30D158]/60 text-[#30D158]"
                               : "bg-black/50 border-white/15 text-zinc-300"
@@ -517,38 +491,38 @@ export function WorkoutLogEditor({
                         <button
                           type="button"
                           onClick={() =>
-                            selectSkillAbVariant(ex.id, "ab_wheel")
+                            selectSkillAbVariant(ex.id, "ab_wheel", "2")
                           }
-                          className={`apple-press rounded-md px-2 py-0.5 text-[11px] font-semibold border ${
+                          className={`apple-press rounded-md px-2.5 py-1 text-[11px] font-semibold border transition ${
                             isAbWheel
-                              ? "bg-[#0A84FF]/25 border-[#64D2FF]/60 text-[#64D2FF]"
+                              ? "bg-[#30D158]/25 border-[#30D158]/60 text-[#30D158]"
                               : "bg-black/50 border-white/15 text-zinc-300"
                           }`}
                         >
-                          Voimapyörä (2 sarjaa)
+                          Voimapyörä (2 krs)
                         </button>
                       </div>
                     </div>
                     {!isAbWheel && (
                       <div className="flex flex-wrap items-center justify-between gap-1.5">
                         <span className="text-[11px] text-zinc-400">
-                          Jalkojen nosto:
+                          Kierrokset / sarjat:
                         </span>
                         <div className="flex items-center gap-1">
-                          {(["2 sarjaa", "3 sarjaa"] as const).map((sr) => (
+                          {(["2", "3"] as const).map((cnt) => (
                             <button
-                              key={sr}
+                              key={cnt}
                               type="button"
                               onClick={() =>
-                                selectSkillAbVariant(ex.id, "leg_raise", sr)
+                                selectSkillAbVariant(ex.id, "leg_raise", cnt)
                               }
-                              className={`apple-press rounded-md px-2 py-0.5 text-[11px] font-semibold border ${
-                                absRepsVal === sr
+                              className={`apple-press rounded-md px-2.5 py-0.5 text-[11px] font-semibold border ${
+                                roundsVal === cnt
                                   ? "bg-[#30D158]/25 border-[#30D158]/60 text-[#30D158]"
                                   : "bg-black/50 border-white/15 text-zinc-300"
                               }`}
                             >
-                              {sr}
+                              {cnt} krs
                             </button>
                           ))}
                         </div>
