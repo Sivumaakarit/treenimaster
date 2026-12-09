@@ -50,6 +50,8 @@ export async function POST(request: Request) {
     );
 
     const endDate = new Date();
+    // +1 päivä loppurajaan, jotta aikavyöhyke-erot eivät koskaan leikkaa tämän päivän treeniä pois
+    endDate.setDate(endDate.getDate() + 1);
     // Haetaan vain nykyisen ohjelman alusta (2026-11-14) lähtien, ei vanhoja lokakuun treenejä
     const programStart = new Date("2026-11-14T00:00:00Z");
     const thirtyDaysAgo = new Date();
@@ -88,6 +90,13 @@ export async function POST(request: Request) {
     // Suodatetaan VAIN juoksut, hiihdot ja salitreenit (ei kävelyitä tai satunnaisia muita treenejä)
     const filteredSeries = series.filter(isAllowedWithingsWorkout);
     const candidateLogs = filteredSeries.map(mapWithingsWorkoutToLog);
+    const recentRawSummary = series.slice(-5).map((s) => ({
+      id: s.id,
+      category: s.category,
+      start: new Date(s.startdate * 1000).toISOString(),
+      mins: Math.round((s.enddate - s.startdate) / 60),
+      allowed: isAllowedWithingsWorkout(s),
+    }));
 
     // Tarkistetaan olemassa olevat kirjaukset:
     // 1) Jos sama Withings-ID on jo kannassa, EI ylikirjoiteta käyttäjän lisäämiä tuntemuksia/RPE:tä
@@ -232,6 +241,7 @@ export async function POST(request: Request) {
       logs: returnedLogs,
       newLogs: newlyImportedLogs,
       lastSyncedAt: syncedAt,
+      recentRawSummary,
     });
   } catch (err) {
     const msg =
