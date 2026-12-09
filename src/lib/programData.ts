@@ -762,11 +762,11 @@ export const INITIAL_PROGRAM_WORKOUTS: ProgramWorkout[] = CYCLE_SPECS.flatMap(
           : `Kierto ${c} · Treeni 1 (A-päivä)`,
       subtitle: "Pääveto, pääpenkki ja lisäpainoleuat",
       structureLabel: spec.structure,
-      restDaysAfterMin: 2,
+      restDaysAfterMin: spec.isDeload ? 1 : 2,
       restDaysAfterMax: 2,
       restBetweenSets: "3–5 min",
       coachNotes: spec.isDeload
-        ? "Kevennyskierto: pidä jokainen toisto räjähtävänä ja teknisesti täydellisenä. Tarkoitus on huoltaa hermosto."
+        ? "Kevennyskierto: pidä jokainen toisto räjähtävänä ja teknisesti täydellisenä. Tarkoitus on huoltaa hermosto – tämän treenin jälkeen riittää 1–2 välipäivää oman fiiliksen mukaan."
         : "Jätä pääsarjoihin 1–1,5 toistoa varaa (RPE ~8.5–9). Tämän treenin jälkeen pidetään 2 täyttä lepopäivää keskushermoston ja alaselän täydelliseen toipumiseen.",
       exercises: [
         {

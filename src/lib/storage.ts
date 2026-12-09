@@ -238,7 +238,12 @@ export function getLocalPrograms(): ProgramWorkout[] {
       c1w3?.exercises?.some((e) =>
         e.name.includes("Voimapyörä tai jalannostot")
       ) && c1w3?.structureLabel?.includes("vatsat, boksihypyt");
-    if (parsed.length === 0 || c4DlSetsCount < 3 || !hasUpdatedCoreChoice) {
+    if (
+      parsed.length === 0 ||
+      c4DlSetsCount < 3 ||
+      c4w1?.restDaysAfterMin !== 1 ||
+      !hasUpdatedCoreChoice
+    ) {
       window.localStorage.setItem(
         STORAGE_KEYS.PROGRAMS,
         JSON.stringify(INITIAL_PROGRAM_WORKOUTS)
@@ -396,6 +401,7 @@ export async function syncInitialDataWithSupabase(
           c1w3?.structureLabel?.includes("&") ||
           !hasUpdatedSkill ||
           c4DlSetsCount < 3 ||
+          c4w1?.restDaysAfterMin !== 1 ||
           !hasUpdatedCoreChoice
         ) {
           finalPrograms = INITIAL_PROGRAM_WORKOUTS;

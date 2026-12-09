@@ -1325,7 +1325,9 @@ export function TodayWorkoutView({
                   {(() => {
                     const restBeforeMin = isRecommendedWorkout
                       ? recommendation.restDaysRequiredMin
-                      : baseWorkout.workoutNumber === 2
+                      : baseWorkout.workoutNumber === 2 &&
+                          baseWorkout.cycleNumber !== 4 &&
+                          baseWorkout.cycleNumber !== 8
                         ? 2
                         : 1;
                     const restBeforeMax = isRecommendedWorkout

@@ -177,7 +177,9 @@ export function generateInstantWorkoutFeedback(
         physiologicalNote: `Huomioitu: ${partialSummary} (Happi ${log.oxygenScore}/5, Voimat ${log.energyScore}/5). Tausta-äly ei pudota painoja eikä muuta kiertoa yhden niukan toiston takia — seuraava kevennys (tai kierto) hoitaa superkompensaation kotiin.${abWheelDomsNote}`,
         nextStepHint:
           wNum === 1
-            ? "Jatka täysin normaalisti: pidä 2 täyttä välipäivää ennen Treeni 2:n etukyykkyä."
+            ? cycle === 4 || cycle === 8
+              ? "Kevennetyllä viikolla riittää 1–2 välipäivää ennen Treeni 2:n etukyykkyä – voit valita fiiliksen mukaan."
+              : "Jatka täysin normaalisti: pidä 2 täyttä välipäivää ennen Treeni 2:n etukyykkyä."
             : wNum === 2
             ? "Jatka normaalisti: 1–2 välipäivää ja sitten kierron päättävä Treeni 3."
             : `Jatka normaalisti kohti Kiertoa ${cycle + 1} – ohjelma pysyy raiteillaan.`,
@@ -240,7 +242,9 @@ export function generateInstantWorkoutFeedback(
       physiologicalNote: `Toteutuma: ${totalDoneSets}/${totalPlannedSets} sarjaa (Happi ${log.oxygenScore}/5, Voimat ${log.energyScore}/5). Hyvä tekemisen taso ja puhdas kuorma viety eteenpäin.${abWheelDomsNote}`,
       nextStepHint:
         wNum === 1
-          ? "Nyt täydet 2 välipäivää raskaasta maastavedosta ennen Treeni 2:n etukyykkyä (kevyt kävely tai palauttava PK1-hölkkä sopii väliin)."
+          ? cycle === 4 || cycle === 8
+            ? "Kevennetyllä viikolla riittää 1–2 välipäivää ennen Treeni 2:n etukyykkyä – voit valita oman fiiliksen mukaan."
+            : "Nyt täydet 2 välipäivää raskaasta maastavedosta ennen Treeni 2:n etukyykkyä (kevyt kävely tai palauttava PK1-hölkkä sopii väliin)."
           : wNum === 2
           ? "Seuraavana vuorossa on kierron päättävä Treeni 3 (nopeusmaastaveto & kehonhallinta) 1–2 välipäivän jälkeen."
           : `Kierto ${cycle} on nyt valmis! Pidä 1–2 päivää palauttavaa ja sitten kohti Kiertoa ${cycle + 1}.`,
