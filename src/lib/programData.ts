@@ -669,13 +669,13 @@ function buildSpeedDayExercises(cycle: number, isDeload?: boolean): ExercisePlan
     return [
       {
         id: `${prefix}-speed-dl`,
-        name: "Nopeusmaastaveto (kevennetty)",
+        name: "Nopeusmaastaveto (RFD)",
         code: "SPEED_DL",
-        summary: "4 × 1 × 135 kg",
+        summary: "8–10 × 1 × 140 kg",
         restMinutes: "1 min",
-        cue: "Maksimaalinen kiihtyvyys lattiasta, nolla väsymystä.",
+        cue: "Maksimaalinen kiihtyvyys lattiasta, lopeta heti jos nopeus hidastuu.",
         sets: makeSets(`${prefix}-sdl`, [
-          { type: "speed", label: "Nopeusmaastaveto", reps: "4×1", weightKg: "135", targetRpe: "6.0" },
+          { type: "speed", label: "Nopeusmaastaveto", reps: "8×1", weightKg: "140", targetRpe: "6.5" },
         ]),
       },
       {
@@ -856,17 +856,15 @@ export const INITIAL_PROGRAM_WORKOUTS: ProgramWorkout[] = CYCLE_SPECS.flatMap(
                 id: `${w2Prefix}-speed-b`,
                 name: "Nopeuspenkki (kontrastiaalto)",
                 code: "SPEED_B" as const,
-                summary: spec.isDeload
-                  ? "n. 4 × 3 × 60 kg"
-                  : "8–10 sarjaa: 3–4×60 kg ↔ 1×70 kg vuorotellen",
+                summary: "8–10 sarjaa: 3–4×60 kg ↔ 1×70 kg vuorotellen",
                 restMinutes: "1 min",
                 cue: "70 kg ykkönen herättää motoriset yksiköt, jolloin 60 kg kolmonen/nelonen räjähtää ylös.",
                 sets: makeSets(`${w2Prefix}-sb`, [
                   {
                     type: "speed",
                     label: "Nopeuspenkki",
-                    reps: spec.isDeload ? "4×3" : "8 sarjaa",
-                    weightKg: spec.isDeload ? "60" : "60 / 70",
+                    reps: "8 sarjaa",
+                    weightKg: "60 / 70",
                     targetRpe: "6.5",
                   },
                 ]),

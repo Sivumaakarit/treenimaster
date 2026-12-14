@@ -231,8 +231,14 @@ export function getLocalPrograms(): ProgramWorkout[] {
     }
     const parsed = JSON.parse(raw) as ProgramWorkout[];
     const c4w1 = parsed.find((p) => p.id === "cycle-4-workout-1");
+    const c4w2 = parsed.find((p) => p.id === "cycle-4-workout-2");
+    const c4w3 = parsed.find((p) => p.id === "cycle-4-workout-3");
     const c4DlSetsCount =
       c4w1?.exercises?.find((e) => e.code === "DL")?.sets?.length ?? 0;
+    const c4SpeedBenchReps =
+      c4w2?.exercises?.find((e) => e.code === "SPEED_B")?.sets?.[0]?.reps ?? "";
+    const c4SpeedDlReps =
+      c4w3?.exercises?.find((e) => e.code === "SPEED_DL")?.sets?.[0]?.reps ?? "";
     const c1w3 = parsed.find((p) => p.id === "cycle-1-workout-3");
     const hasUpdatedCoreChoice =
       c1w3?.exercises?.some((e) =>
@@ -242,6 +248,8 @@ export function getLocalPrograms(): ProgramWorkout[] {
       parsed.length === 0 ||
       c4DlSetsCount < 3 ||
       c4w1?.restDaysAfterMin !== 1 ||
+      c4SpeedBenchReps !== "8 sarjaa" ||
+      c4SpeedDlReps !== "8×1" ||
       !hasUpdatedCoreChoice
     ) {
       window.localStorage.setItem(
@@ -378,8 +386,14 @@ export async function syncInitialDataWithSupabase(
         const c1w2 = finalPrograms.find((p) => p.id === "cycle-1-workout-2");
         const c1w3 = finalPrograms.find((p) => p.id === "cycle-1-workout-3");
         const c4w1 = finalPrograms.find((p) => p.id === "cycle-4-workout-1");
+        const c4w2 = finalPrograms.find((p) => p.id === "cycle-4-workout-2");
+        const c4w3 = finalPrograms.find((p) => p.id === "cycle-4-workout-3");
         const c4DlSetsCount =
           c4w1?.exercises?.find((e) => e.code === "DL")?.sets?.length ?? 0;
+        const c4SpeedBenchReps =
+          c4w2?.exercises?.find((e) => e.code === "SPEED_B")?.sets?.[0]?.reps ?? "";
+        const c4SpeedDlReps =
+          c4w3?.exercises?.find((e) => e.code === "SPEED_DL")?.sets?.[0]?.reps ?? "";
         const speedBench = c1w2?.exercises?.find((e) => e.code === "SPEED_B");
         const c1w3SpeedDl = c1w3?.exercises?.find((e) => e.code === "SPEED_DL");
         const hasUpdatedSkill = c1w3?.exercises?.some((e) =>
@@ -402,6 +416,8 @@ export async function syncInitialDataWithSupabase(
           !hasUpdatedSkill ||
           c4DlSetsCount < 3 ||
           c4w1?.restDaysAfterMin !== 1 ||
+          c4SpeedBenchReps !== "8 sarjaa" ||
+          c4SpeedDlReps !== "8×1" ||
           !hasUpdatedCoreChoice
         ) {
           finalPrograms = INITIAL_PROGRAM_WORKOUTS;
