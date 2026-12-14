@@ -225,8 +225,33 @@ export function generateInstantWorkoutFeedback(
         ? doneExerciseNames.join(", ")
         : "kaikki suunnitellut liikkeet";
 
+    // Tarkistetaan tehtiinkö nopeusvoimaa (SPEED_B / SPEED_DL) perusmäärää enemmän (esim. 9 sarjaa)
+    const extraSpeedNotes: string[] = [];
+    for (const ex of log.exercises) {
+      if (ex.code !== "SPEED_B" && ex.code !== "SPEED_DL") continue;
+      const s = ex.sets[0];
+      if (!s || s.done === false) continue;
+      const actualStr = String(s.actualReps ?? s.reps ?? "");
+      const plannedStr = String(s.reps ?? "");
+      const actualNum = parseInt(actualStr, 10);
+      const plannedNum = parseInt(plannedStr, 10);
+      if (
+        !Number.isNaN(actualNum) &&
+        !Number.isNaN(plannedNum) &&
+        actualNum > plannedNum
+      ) {
+        const w = s.actualWeightKg ?? s.weightKg;
+        extraSpeedNotes.push(
+          `${ex.name.split(" (")[0]} ${actualStr} × ${w} kg (suunnitelma ${plannedStr})`
+        );
+      }
+    }
+    const speedExtraComment =
+      extraSpeedNotes.length > 0
+        ? ` Teit nopeusvoimaa hieman suunnitelmaa enemmän (${extraSpeedNotes.join(", ")}). Koska kuorma on kevyt (~53–68 % 1RM) ja lopetat heti jos liikenopeus hidastuu, tämä ei kuormita hermostoa liikaa ${cycle === 4 || cycle === 8 ? "kevennyskierronkaan aikana" : "vaan pitää RFD-hermotuksen terävänä"}.`
+        : "";
 
-  return {
+    return {
       id: `fb-${log.id}`,
       workoutTitle: log.title,
       category: "strength",
@@ -239,7 +264,7 @@ export function generateInstantWorkoutFeedback(
           : wNum === 2
           ? `Todella vahva treeni! ${doneSummaryText} tehty (${totalDoneSets}/${totalPlannedSets} sarjaa) – etukyykky, volyymileuka ja räjähtävä nopeuspenkki rakentavat sekä huippuvoimaa että rautaista keskivartaloa.`
           : `Kova viimeistely! ${doneSummaryText} tehty ja koko Kierto ${cycle} on nyt paketissa! Terävät nopeusvedot, kehonhallinta ja keskivartalo pitävät hermoston huippuvireessä.`,
-      physiologicalNote: `Toteutuma: ${totalDoneSets}/${totalPlannedSets} sarjaa (Happi ${log.oxygenScore}/5, Voimat ${log.energyScore}/5). Hyvä tekemisen taso ja puhdas kuorma viety eteenpäin.${abWheelDomsNote}`,
+      physiologicalNote: `Toteutuma: ${totalDoneSets}/${totalPlannedSets} sarjaa (Happi ${log.oxygenScore}/5, Voimat ${log.energyScore}/5). Hyvä tekemisen taso ja puhdas kuorma viety eteenpäin.${abWheelDomsNote}${speedExtraComment}`,
       nextStepHint:
         wNum === 1
           ? cycle === 4 || cycle === 8

@@ -143,3 +143,7 @@
   2. Välittömästi perään 6 toistoa polviltaan (hallittu viimeistely)
 * **Fysiologinen perustelu:** Volyymin lasku 3 → 2 sarjaan (-33 %, n. 30 → 18–20 toistoa) karsii liiallisen eksentrisen kudosvaurion, säilyttää hermostollisen siirtovaikutuksen ja lyhentää palautumisen **48–72 tuntiin**. Näin vatsalihakset ja vatsaontelon paineentuki (IAP) ovat 100 % palautuneet Treeni 3:n jälkeisten kahden lepopäivän aikana ennen Treeni 1:n raskasta maastavetoa (180–205 kg).
 * **Vaikutus muihin liikkeisiin:** Raskaassa lisäpainoleuanvedossa (roikunta + vatsan ja latsien yhteistyö) mahdollinen lievä väsymys on silti hyvä huomioida normaalina ilmiönä ilman perusvoimaohjelman muuttamista.
+
+### 4.2 Yksilöllinen huomio: Nopeusvoiman sarjamäärä ja liikenopeussäätely (VBT)
+* **Käytäntö:** Käyttäjä tekee pikavoimapenkkiä (60 kg, ~53 % 1RM) usein 9 sarjaa (3 toistoa/sarja) ja nopeusmaastavetoa (140 kg, ~68 % 1RM) 8–10 × 1 – myös kevennyskierron aikana – sillä tiukalla autoregulaatiosäännöllä, että **sarjat lopetetaan heti, jos tangon liikenopeus alkaa hidastua**.
+* **Fysiologinen arvio lähdeaineiston pohjalta:** RFD-tutkimusten (0–100 ms *rate coding*) ja Bill Starrin / Westsiden dynaamisen menetelmän mukaan 50–68 % 1RM -nopeusvoima ei aiheuta merkittävää lihasvauriota tai keskushermoston ylirasitusta niin kauan kuin räjähtävyys säilyy eikä sarjoissa mennä lähelle uupumusta. 9 sarjaa pikavoimapenkkiä 60 kilolla on täysin turvallista myös kevennysviikolla, kun nopeus pysyy terävänä.
