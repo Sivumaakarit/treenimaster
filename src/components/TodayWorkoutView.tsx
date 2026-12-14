@@ -629,7 +629,7 @@ export function TodayWorkoutView({
           : {
             ...ex,
             sets: ex.sets.map((s) =>
-              s.id !== setId ? s : { ...s, [field]: value, done: true }
+              s.id !== setId ? s : { ...s, [field]: value }
             ),
           }
       )
