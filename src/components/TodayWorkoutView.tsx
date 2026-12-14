@@ -445,10 +445,26 @@ export function TodayWorkoutView({
         const raw = window.localStorage.getItem(TODAY_DRAFT_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw) as TodayWorkoutDraft;
+          const hasUserDraftProgress =
+            Array.isArray(parsed.sessionExercises) &&
+            (parsed.sessionExercises.some((ex) =>
+              ex.sets.some(
+                (s) =>
+                  s.done ||
+                  (s.actualReps && s.actualReps !== s.reps) ||
+                  (s.actualWeightKg && s.actualWeightKg !== s.weightKg)
+              )
+            ) ||
+              Boolean(parsed.feelings?.trim()) ||
+              typeof parsed.oxygenScore === "number" ||
+              typeof parsed.energyScore === "number" ||
+              Boolean(parsed.durationMinutes) ||
+              Boolean(parsed.deviationReason));
+
           if (
+            hasUserDraftProgress &&
             parsed.dateISO === todayISO &&
             parsed.workoutId === baseWorkout.id &&
-            Array.isArray(parsed.sessionExercises) &&
             parsed.sessionExercises.length > 0
           ) {
             setSessionExercises(parsed.sessionExercises);
@@ -497,6 +513,26 @@ export function TodayWorkoutView({
       return;
     }
     try {
+      const hasAnyProgress =
+        sessionExercises.some((ex) =>
+          ex.sets.some(
+            (s) =>
+              s.done ||
+              (s.actualReps && s.actualReps !== s.reps) ||
+              (s.actualWeightKg && s.actualWeightKg !== s.weightKg)
+          )
+        ) ||
+        feelings.trim().length > 0 ||
+        oxygenScore !== null ||
+        energyScore !== null ||
+        Boolean(durationMinutes) ||
+        Boolean(deviationReason);
+
+      if (!hasAnyProgress) {
+        window.localStorage.removeItem(TODAY_DRAFT_STORAGE_KEY);
+        return;
+      }
+
       const draft: TodayWorkoutDraft = {
         dateISO: todayISO,
         workoutId: baseWorkout.id,
