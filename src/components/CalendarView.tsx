@@ -780,6 +780,12 @@ export function CalendarView({
                                         const isBodyweight =
                                           weightText === "Kehonpaino";
                                         const isUndone = s.done === false;
+                                        const isRings = /renka/i.test(
+                                          s.notes || ""
+                                        );
+                                        const ringSuffix = isRings
+                                          ? " · Renkailla"
+                                          : "";
                                         const labelText = isBodyweight
                                           ? repsText === "Valinnainen"
                                             ? isUndone
@@ -793,14 +799,16 @@ export function CalendarView({
                                             ? `${repsText} (tekemättä)`
                                             : repsText
                                           : isUndone
-                                          ? `${repsText} × ${weightText} kg · Tekemättä`
-                                          : `${repsText} × ${weightText} kg`;
+                                          ? `${repsText} × ${weightText} kg${ringSuffix} · Tekemättä`
+                                          : `${repsText} × ${weightText} kg${ringSuffix}`;
                                         return (
                                           <span
                                             key={s.id}
                                             className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium ${
                                               isUndone
                                                 ? "bg-[#FF9F0A]/15 border border-[#FF9F0A]/35 text-[#FFD60A]/90 line-through decoration-[#FFD60A]/50"
+                                                : isRings
+                                                ? "bg-[#BF5AF2]/20 border border-[#BF5AF2]/40 text-[#E5B8FF]"
                                                 : "bg-[#0A84FF]/15 text-[#64D2FF]"
                                             }`}
                                           >

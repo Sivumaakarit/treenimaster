@@ -200,6 +200,39 @@ export function WorkoutLogEditor({
     }));
   };
 
+  const togglePullUpEquipment = (exId: string, useRings: boolean) => {
+    setDraft((prev) => ({
+      ...prev,
+      exercises: prev.exercises.map((ex) => {
+        if (ex.id !== exId) return ex;
+        return {
+          ...ex,
+          sets: ex.sets.map((s) => {
+            const currentNotes = (s.notes || "").trim();
+            if (useRings) {
+              const hasRings = /renka/i.test(currentNotes);
+              return {
+                ...s,
+                notes: hasRings
+                  ? currentNotes
+                  : currentNotes
+                  ? `${currentNotes} · Renkailla`
+                  : "Renkailla",
+              };
+            }
+            const cleaned = currentNotes
+              .replace(/\s*·?\s*renkailla\s*/gi, "")
+              .trim();
+            return {
+              ...s,
+              notes: cleaned || undefined,
+            };
+          }),
+        };
+      }),
+    }));
+  };
+
   const toggleExerciseSetDone = (exId: string, setId: string) => {
     setDraft((prev) => ({
       ...prev,
@@ -548,14 +581,54 @@ export function WorkoutLogEditor({
                 );
               }
 
+              const isPullUp =
+                ex.code === "L" ||
+                ex.code === "VOL_L" ||
+                /leuanveto/i.test(ex.name);
+              const isRings =
+                isPullUp &&
+                ex.sets.some((s) => /renka/i.test(s.notes || ""));
+
               return (
                 <div
                   key={ex.id}
-                  className="rounded-xl bg-white/[0.03] border border-white/10 p-2.5 space-y-1.5"
+                  className="min-w-0 rounded-xl bg-white/[0.03] border border-white/10 p-2.5 space-y-2"
                 >
-                  <div className="text-xs font-bold text-white">{ex.name}</div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-xs font-bold text-white leading-snug">
+                      {ex.name}
+                    </div>
+                    {isPullUp && (
+                      <div className="inline-flex items-center rounded-lg bg-black/50 border border-white/12 p-0.5 text-[10px] font-semibold">
+                        <button
+                          type="button"
+                          onClick={() => togglePullUpEquipment(ex.id, false)}
+                          className={`apple-press rounded-md px-2 py-0.5 transition ${
+                            !isRings
+                              ? "bg-white/15 text-white"
+                              : "text-zinc-400 hover:text-zinc-200"
+                          }`}
+                        >
+                          Tanko
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => togglePullUpEquipment(ex.id, true)}
+                          className={`apple-press rounded-md px-2 py-0.5 transition ${
+                            isRings
+                              ? "bg-[#BF5AF2]/30 border border-[#BF5AF2]/60 text-[#E5B8FF]"
+                              : "text-zinc-400 hover:text-zinc-200"
+                          }`}
+                        >
+                          Renkailla
+                        </button>
+                      </div>
+                    )}
+                  </div>
                   {ex.sets.map((s) => {
                     const isDone = s.done !== false;
+                    const repsVal = s.actualReps || s.reps;
+                    const isWideReps = repsVal.length > 4;
                     return (
                       <div
                         key={s.id}
@@ -563,12 +636,12 @@ export function WorkoutLogEditor({
                           isDone ? "" : "opacity-80"
                         }`}
                       >
-                        <span className="text-[10px] text-zinc-400 w-5">
+                        <span className="text-[10px] text-zinc-400 w-5 shrink-0">
                           #{s.setNumber}
                         </span>
                         <input
                           type="text"
-                          value={s.actualReps || s.reps}
+                          value={repsVal}
                           onChange={(e) =>
                             updateExerciseSet(
                               ex.id,
@@ -577,9 +650,11 @@ export function WorkoutLogEditor({
                               e.target.value
                             )
                           }
-                          className="w-12 rounded-lg bg-black/60 border border-white/15 px-1.5 py-0.5 text-center text-xs font-bold text-white"
+                          className={`${
+                            isWideReps ? "w-24" : "w-14 sm:w-16"
+                          } shrink-0 rounded-lg bg-black/60 border border-white/15 px-1.5 py-1 text-center text-xs font-bold text-white focus:border-[#0A84FF] focus:outline-none`}
                         />
-                        <span className="text-zinc-500">×</span>
+                        <span className="text-zinc-500 shrink-0">×</span>
                         <input
                           type="text"
                           value={s.actualWeightKg || s.weightKg}
@@ -591,11 +666,13 @@ export function WorkoutLogEditor({
                               e.target.value
                             )
                           }
-                          className={`flex-1 min-w-0 rounded-lg bg-black/60 border border-white/15 px-1.5 py-0.5 text-center text-xs font-bold ${
+                          className={`flex-1 min-w-[4.25rem] rounded-lg bg-black/60 border border-white/15 px-2 py-1 text-center text-xs font-bold focus:border-[#0A84FF] focus:outline-none ${
                             isDone ? "text-[#30D158]" : "text-[#FFD60A]"
                           }`}
                         />
-                        <span className="text-[10px] text-zinc-400">kg</span>
+                        <span className="text-[10px] text-zinc-400 shrink-0">
+                          kg
+                        </span>
                         <button
                           type="button"
                           onClick={() => toggleExerciseSetDone(ex.id, s.id)}
@@ -604,7 +681,7 @@ export function WorkoutLogEditor({
                               ? "Merkitse tekemättömäksi"
                               : "Merkitse tehdyksi"
                           }
-                          className={`apple-press shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold border transition ${
+                          className={`apple-press shrink-0 rounded-md px-2 py-1 text-[10px] font-bold border transition ${
                             isDone
                               ? "bg-[#30D158]/20 border-[#30D158]/50 text-[#30D158]"
                               : "bg-[#FF9F0A]/20 border-[#FF9F0A]/50 text-[#FFD60A]"
@@ -628,11 +705,11 @@ export function WorkoutLogEditor({
           <label className="text-[11px] font-semibold text-zinc-300">
             Yhteenveto & tuntemukset (voit myös sanella kilometrit tähän)
           </label>
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={() => handlePolishToSelkosuomi(draft.feelings || "")}
-              className="apple-press px-2.5 py-1 rounded-xl bg-[#0A84FF]/25 border border-[#0A84FF]/50 text-[11px] font-semibold text-[#64D2FF]"
+              className="apple-press whitespace-nowrap px-2.5 py-1 rounded-xl bg-[#0A84FF]/25 border border-[#0A84FF]/50 text-[11px] font-semibold text-[#64D2FF]"
             >
               {polishing ? "Muotoillaan..." : "Muotoile selkosuomeksi"}
             </button>

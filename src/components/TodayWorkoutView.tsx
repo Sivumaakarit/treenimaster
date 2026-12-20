@@ -191,7 +191,7 @@ export function TodayWorkoutView({
   });
   const [completingLogId, setCompletingLogId] = useState<string | null>(null);
   const [incompleteEdits, setIncompleteEdits] = useState<
-    Record<string, { reps: string; weightKg: string }>
+    Record<string, { reps: string; weightKg: string; useRings?: boolean }>
   >({});
 
   const dismissIncompleteLog = (logId: string) => {
@@ -251,7 +251,10 @@ export function TodayWorkoutView({
     const completedNames: string[] = [];
     const updatedExercises = log.exercises.map((ex) => {
       if (ex.id.includes("human-flag")) return ex;
+      const isPullUp =
+        ex.code === "L" || ex.code === "VOL_L" || /leuanveto/i.test(ex.name);
       let exHadUndone = false;
+      let exUsedRings = false;
       const nextSets = ex.sets.map((s) => {
         if (s.done !== false || (s.actualReps || s.reps) === "Valinnainen") {
           return s;
@@ -261,15 +264,27 @@ export function TodayWorkoutView({
         const nextReps = edit?.reps?.trim() || s.actualReps || s.reps;
         const nextWeight =
           edit?.weightKg?.trim() || s.actualWeightKg || s.weightKg;
+        const useRings = isPullUp ? edit?.useRings ?? true : false;
+        if (useRings) exUsedRings = true;
+        const existingNotes = (s.notes || "")
+          .replace(/\s*·?\s*renkailla\s*/gi, "")
+          .trim();
+        const nextNotes = useRings
+          ? existingNotes
+            ? `${existingNotes} · Renkailla`
+            : "Renkailla"
+          : existingNotes || undefined;
         return {
           ...s,
           done: true,
           actualReps: nextReps,
           actualWeightKg: nextWeight,
+          notes: nextNotes,
         };
       });
       if (exHadUndone) {
-        completedNames.push(ex.name.split(" (")[0]);
+        const baseName = ex.name.split(" (")[0];
+        completedNames.push(exUsedRings ? `${baseName} (renkailla)` : baseName);
       }
       return { ...ex, sets: nextSets };
     });
@@ -1276,32 +1291,32 @@ export function TodayWorkoutView({
                         )}
                       </div>
 
-                      {!isEditingThisLog ? (
-                        tLog.feelings && (
-                          <p className="text-xs sm:text-sm text-zinc-200 leading-relaxed">
-                            {tLog.feelings}
-                          </p>
-                        )
-                      ) : (
-                        <WorkoutLogEditor
-                          log={tLog}
-                          onSave={(updated) => {
-                            onSaveStrengthLog(updated, false);
-                            setEditingLoggedId(null);
-                          }}
-                          onCancel={() => setEditingLoggedId(null)}
-                          onDelete={
-                            onDeleteLog
-                              ? (id) => {
-                                onDeleteLog(id);
-                                setEditingLoggedId(null);
-                              }
-                              : undefined
-                          }
-                        />
+                      {!isEditingThisLog && tLog.feelings && (
+                        <p className="text-xs sm:text-sm text-zinc-200 leading-relaxed">
+                          {tLog.feelings}
+                        </p>
                       )}
                     </div>
                   </div>
+
+                  {isEditingThisLog && (
+                    <WorkoutLogEditor
+                      log={tLog}
+                      onSave={(updated) => {
+                        onSaveStrengthLog(updated, false);
+                        setEditingLoggedId(null);
+                      }}
+                      onCancel={() => setEditingLoggedId(null)}
+                      onDelete={
+                        onDeleteLog
+                          ? (id) => {
+                              onDeleteLog(id);
+                              setEditingLoggedId(null);
+                            }
+                          : undefined
+                      }
+                    />
+                  )}
                 </div>
               );
             })}
@@ -1400,6 +1415,10 @@ export function TodayWorkoutView({
                 {isOpen && (
                   <div className="space-y-3 pt-3 border-t border-white/10">
                     {missingExercises.map((ex) => {
+                      const isPullUp =
+                        ex.code === "L" ||
+                        ex.code === "VOL_L" ||
+                        /leuanveto/i.test(ex.name);
                       const undoneSets = ex.sets.filter(
                         (s) =>
                           s.done === false &&
@@ -1408,11 +1427,94 @@ export function TodayWorkoutView({
                       return (
                         <div
                           key={ex.id}
-                          className="rounded-2xl bg-black/40 border border-white/10 p-3 space-y-2"
+                          className="rounded-2xl bg-black/40 border border-white/10 p-3 space-y-2.5"
                         >
-                          <div className="text-xs font-bold text-white">
-                            {ex.name}
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="text-xs font-bold text-white">
+                              {ex.name}
+                            </div>
+                            {isPullUp && (
+                              <div className="inline-flex items-center rounded-lg bg-black/55 border border-white/12 p-0.5 text-[10px] font-semibold">
+                                {(() => {
+                                  const firstSet = undoneSets[0];
+                                  const ringsActive = firstSet
+                                    ? incompleteEdits[firstSet.id]?.useRings ??
+                                      true
+                                    : true;
+                                  return (
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setIncompleteEdits((prev) => {
+                                            const next = { ...prev };
+                                            undoneSets.forEach((s) => {
+                                              const cur = next[s.id];
+                                              next[s.id] = {
+                                                reps:
+                                                  cur?.reps ??
+                                                  s.actualReps ??
+                                                  s.reps,
+                                                weightKg:
+                                                  cur?.weightKg ??
+                                                  s.actualWeightKg ??
+                                                  s.weightKg,
+                                                useRings: false,
+                                              };
+                                            });
+                                            return next;
+                                          })
+                                        }
+                                        className={`apple-press rounded-md px-2 py-0.5 transition ${
+                                          !ringsActive
+                                            ? "bg-white/15 text-white"
+                                            : "text-zinc-400 hover:text-zinc-200"
+                                        }`}
+                                      >
+                                        Tanko
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setIncompleteEdits((prev) => {
+                                            const next = { ...prev };
+                                            undoneSets.forEach((s) => {
+                                              const cur = next[s.id];
+                                              next[s.id] = {
+                                                reps:
+                                                  cur?.reps ??
+                                                  s.actualReps ??
+                                                  s.reps,
+                                                weightKg:
+                                                  cur?.weightKg ??
+                                                  s.actualWeightKg ??
+                                                  s.weightKg,
+                                                useRings: true,
+                                              };
+                                            });
+                                            return next;
+                                          })
+                                        }
+                                        className={`apple-press rounded-md px-2 py-0.5 transition ${
+                                          ringsActive
+                                            ? "bg-[#BF5AF2]/30 border border-[#BF5AF2]/60 text-[#E5B8FF]"
+                                            : "text-zinc-400 hover:text-zinc-200"
+                                        }`}
+                                      >
+                                        Renkailla
+                                      </button>
+                                    </>
+                                  );
+                                })()}
+                              </div>
+                            )}
                           </div>
+                          {isPullUp && (
+                            <p className="text-[11px] text-[#E5B8FF]/85">
+                              Erikseen täydennetyt leuanvedot oletuksena
+                              renkailla (raskaampi kuin tanko).
+                            </p>
+                          )}
                           {undoneSets.map((s) => {
                             const editVal = incompleteEdits[s.id];
                             const repsVal =
@@ -1421,6 +1523,9 @@ export function TodayWorkoutView({
                               editVal?.weightKg ??
                               s.actualWeightKg ??
                               s.weightKg;
+                            const useRings = isPullUp
+                              ? editVal?.useRings ?? true
+                              : false;
                             return (
                               <div
                                 key={s.id}
@@ -1439,12 +1544,13 @@ export function TodayWorkoutView({
                                       [s.id]: {
                                         reps: e.target.value,
                                         weightKg: weightVal,
+                                        useRings,
                                       },
                                     }))
                                   }
-                                  className="w-14 rounded-lg bg-black/60 border border-white/15 px-2 py-1 text-center font-bold text-white"
+                                  className="w-16 shrink-0 rounded-lg bg-black/60 border border-white/15 px-2 py-1 text-center font-bold text-white"
                                 />
-                                <span className="text-zinc-500">×</span>
+                                <span className="text-zinc-500 shrink-0">×</span>
                                 <input
                                   type="text"
                                   aria-label="Paino kg"
@@ -1455,12 +1561,15 @@ export function TodayWorkoutView({
                                       [s.id]: {
                                         reps: repsVal,
                                         weightKg: e.target.value,
+                                        useRings,
                                       },
                                     }))
                                   }
-                                  className="flex-1 min-w-0 rounded-lg bg-black/60 border border-white/15 px-2 py-1 text-center font-bold text-[#30D158]"
+                                  className="flex-1 min-w-[4.5rem] rounded-lg bg-black/60 border border-white/15 px-2 py-1 text-center font-bold text-[#30D158]"
                                 />
-                                <span className="text-zinc-400">kg</span>
+                                <span className="text-zinc-400 shrink-0">
+                                  kg
+                                </span>
                               </div>
                             );
                           })}
