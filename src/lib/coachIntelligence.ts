@@ -198,8 +198,85 @@ export function generateInstantWorkoutFeedback(
           ? `Suoritettu ${totalDoneSets}/${totalPlannedSets} sarjaa`
           : `Palautumistila: ${log.recoveryStatus}`;
 
+      const missingExerciseNames = log.exercises
+        .filter(
+          (ex) =>
+            !ex.id.includes("human-flag") &&
+            ex.sets.some(
+              (s) =>
+                s.done === false && (s.actualReps || s.reps) !== "Valinnainen"
+            )
+        )
+        .map((ex) => ex.name.split(" (")[0]);
+      const missingSummary =
+        missingExerciseNames.length > 0
+          ? missingExerciseNames.join(", ")
+          : "";
 
-  return {
+      const combinedContext = `${reasonText} ${log.feelings || ""}`.toLowerCase();
+      const hasBodyOrPainReason =
+        log.recoveryStatus === "tukkoinen" ||
+        log.recoveryStatus === "flunssainen" ||
+        /(sattuu|kipu|kipeä|olkapää|alaselkä|selkä|polvi|nivel|tukkoinen|flunssa|nuha|huonot unet|väsymys|nukuin huonosti)/i.test(
+          combinedContext
+        );
+      const isTimeOrDeferredReason =
+        deviationReason === "Aikapula – tiivistetty treeni" ||
+        /(en ehtinyt|ei ehtinyt|ehtinyt|kiire|aikapula|illalla|myöhemmin|huomenna|täydenn|kesken)/i.test(
+          combinedContext
+        );
+
+      // 1) Aikapula / kiire / täydennetään myöhemmin (EI kehon kuuntelu -tekstiä!)
+      if (isTimeOrDeferredReason && !hasBodyOrPainReason) {
+        return {
+          id: `fb-${log.id}`,
+          workoutTitle: log.title,
+          category: "strength",
+          badgeText: missingSummary
+            ? "Aikataulu · Täydennettävää"
+            : "Aikapula huomioitu ✓",
+          tone: "neutral",
+          headline: missingSummary
+            ? `Pääosa hoidettu! Kierto ${cycle} · Treeni ${wNum} kirjattu (puuttuu: ${missingSummary}).`
+            : `Hyvä että ehdit tekemään treenin! Kierto ${cycle} · Treeni ${wNum} kirjattu.`,
+          encouragement: missingSummary
+            ? `Kiireestä johtuva jako ei riko 8 viikon ohjelmaa lainkaan. Sait tärkeimmät sarjat tehtyä, ja voit täydentää loput (${missingSummary}) rauhassa illalla tai seuraavana päivänä yläreunan Täydentämättä-kortista.`
+            : "Kiireestä huolimatta sait tärkeimmän ärsykkeen kasaan. Jatkuvuus ratkaisee pitkässä juoksussa.",
+          physiologicalNote: `Toteutuma: ${totalDoneSets}/${totalPlannedSets} sarjaa (Happi ${log.oxygenScore}/5, Voimat ${log.energyScore}/5). Kyseessä on aikataulusäätö, ei palautumisongelma — ohjelman painot pysyvät ennallaan.`,
+          nextStepHint: missingSummary
+            ? `Kun ehdit tehdä ${missingSummary}, kuittaa se alkuperäiseen treeniin Täydentämättä-kortista.`
+            : wNum === 1
+            ? cycle === 4 || cycle === 8
+              ? "Kevennetyllä viikolla riittää 1–2 välipäivää ennen Treeni 2:ta."
+              : "Pidä 2 täyttä välipäivää ennen Treeni 2:n etukyykkyä."
+            : "Jatka normaalisti seuraavaan treeniin suunnitelman mukaan.",
+          deviationNote: reasonText,
+        };
+      }
+
+      // 2) Puuttuvia sarjoja ilman mainintaa kivusta tai kiireestä (rehellinen neutraali palaute)
+      if (!allSetsCompleted && !hasBodyOrPainReason) {
+        return {
+          id: `fb-${log.id}`,
+          workoutTitle: log.title,
+          category: "strength",
+          badgeText: "Kesken · Täydennettävää",
+          tone: "neutral",
+          headline: `Treeni kirjattu (${totalDoneSets}/${totalPlannedSets} sarjaa) · Täydennettävää: ${missingSummary || "osittainen suoritus"}.`,
+          encouragement:
+            missingSummary
+              ? `Kirjauksesi on tallessa! Jos teet vielä ${missingSummary} myöhemmin, kuittaa ne yläreunan Täydentämättä-kortista niin ne päivittyvät suoraan tähän treeniin.`
+              : "Suorituksesi on tallennettu tarkasti niillä sarjoilla, jotka merkitsit tehdyksi.",
+          physiologicalNote: `Toteutuma: ${totalDoneSets}/${totalPlannedSets} sarjaa (Happi ${log.oxygenScore}/5, Voimat ${log.energyScore}/5). Tausta-äly ei tee tästä johtopäätöstä väsymyksestä tai kivusta, koska et sellaisesta raportoinut.`,
+          nextStepHint: missingSummary
+            ? `Voit täydentää ${missingSummary} milloin vain tai painaa "Jätä väliin", jos et tee niitä tällä kierrolla.`
+            : "Jatka ohjelmaa normaalisti seuraavaan treeniin.",
+          deviationNote: reasonText,
+        };
+      }
+
+      // 3) Oikea kipu, tukkoisuus, sairastuminen tai huono uni
+      return {
         id: `fb-${log.id}`,
         workoutTitle: log.title,
         category: "strength",
@@ -207,12 +284,14 @@ export function generateInstantWorkoutFeedback(
         tone: "caution",
         headline: `Hyvä että kuuntelit kehoa! Kierto ${cycle} · Treeni ${wNum} on kirjattu.`,
         encouragement:
-          "Pitkässä 8 viikon perusvoimajaksossa tärkeintä on jatkuvuus ja loukkaantumisten välttäminen. Yksittäisen treenin keventäminen tai sarjan jättäminen varastoon on ammattimaista harjoittelua, kun vireys tai palautuminen ei ole 100 %.",
+          "Pitkässä 8 viikon perusvoimajaksossa tärkeintä on jatkuvuus ja loukkaantumisten välttäminen. Yksittäisen treenin keventäminen tai sarjan jättäminen varastoon on ammattimaista harjoittelua, kun kehossa on kipua, tukkoisuutta tai palautuminen ei ole 100 %.",
         physiologicalNote: `Kirjattu huomio: "${reasonText}" (Happi ${log.oxygenScore}/5, Voimat ${log.energyScore}/5). Tausta-äly ei rankaise tästä eikä muuta 8 viikon pohjaohjelmaa yhden kerran perusteella, mutta seuraa palautumistrendiä seuraavissa treeneissä.`,
         nextStepHint:
           wNum === 1
-            ? "Pidä nyt täydet 2–3 välipäivää raskaasta maastavedosta ennen Treeni 2:n etukyykkyä. Välipäivänä kevyt kävely tai 20 min PK1-hölkkä avaa aineenvaihduntaa."
-            : "Anna keskushermoston palautua rauhassa ennen seuraavaa harjoitusta ja panosta uneen sekä nesteytykseen.",
+            ? cycle === 4 || cycle === 8
+              ? "Anna mahdollisen kivun/väsymyksen rauhoittua 1–2 päivää ennen Treeni 2:ta."
+              : "Pidä nyt täydet 2–3 välipäivää raskaasta maastavedosta ennen Treeni 2:n etukyykkyä. Välipäivänä kevyt kävely tai 20 min PK1-hölkkä avaa aineenvaihduntaa."
+            : "Anna keskushermoston ja arkojen alueiden palautua rauhassa ennen seuraavaa harjoitusta ja panosta uneen sekä nesteytykseen.",
         deviationNote: reasonText,
       };
     }
