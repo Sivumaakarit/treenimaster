@@ -1344,9 +1344,32 @@ export function TodayWorkoutView({
                     <h3 className="text-sm sm:text-base font-bold text-white">
                       Puuttuvat liikkeet: {missingNames}
                     </h3>
-                    <p className="text-xs text-zinc-300">
-                      {pendingIncompleteLog.title}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      {missingExercises.flatMap((ex) =>
+                        ex.sets
+                          .filter(
+                            (s) =>
+                              s.done === false &&
+                              (s.actualReps || s.reps) !== "Valinnainen"
+                          )
+                          .map((s) => {
+                            const r = s.actualReps ?? s.reps;
+                            const w = s.actualWeightKg ?? s.weightKg;
+                            const isBw = w === "Kehonpaino";
+                            return (
+                              <span
+                                key={s.id}
+                                className="inline-flex items-center rounded-lg bg-[#FF9F0A]/18 border border-[#FF9F0A]/40 px-2.5 py-0.5 text-xs font-semibold text-[#FFD60A]"
+                              >
+                                {isBw ? r : `${r} × ${w} kg`}
+                              </span>
+                            );
+                          })
+                      )}
+                      <span className="text-[11px] text-zinc-400">
+                        ({pendingIncompleteLog.title.split(" (")[0]})
+                      </span>
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
