@@ -747,42 +747,71 @@ export function CalendarView({
                                 <Dumbbell className="h-3.5 w-3.5 text-[#64D2FF]" />
                                 <span>Toteutuneet sarjat:</span>
                               </div>
-                              {log.exercises.map((ex) => (
-                                <div
-                                  key={ex.id}
-                                  className="rounded-xl bg-black/40 border border-white/8 px-3 py-2 text-xs"
-                                >
-                                  <div className="font-semibold text-white">
-                                    {ex.name}
-                                  </div>
-                                  <div className="mt-1 flex flex-wrap gap-1.5">
-                                    {ex.sets.map((s) => {
-                                      const repsText = s.actualReps || s.reps;
-                                      const weightText =
-                                        s.actualWeightKg || s.weightKg;
-                                      const isBodyweight =
-                                        weightText === "Kehonpaino";
-                                      const labelText = isBodyweight
-                                        ? repsText === "Valinnainen"
-                                          ? s.done === false
-                                            ? "Ei tehty"
-                                            : "Tehty ✓"
-                                          : /^\d+$/.test(repsText.trim())
-                                          ? `${repsText.trim()} krs`
-                                          : repsText
-                                        : `${repsText} × ${weightText} kg`;
-                                      return (
-                                        <span
-                                          key={s.id}
-                                          className="inline-flex items-center rounded-md bg-[#0A84FF]/15 px-2 py-0.5 text-[11px] font-medium text-[#64D2FF]"
-                                        >
-                                          {labelText}
+                              {log.exercises.map((ex) => {
+                                const hasUndone = ex.sets.some(
+                                  (s) =>
+                                    s.done === false &&
+                                    (s.actualReps || s.reps) !== "Valinnainen"
+                                );
+                                return (
+                                  <div
+                                    key={ex.id}
+                                    className={`rounded-xl border px-3 py-2 text-xs ${
+                                      hasUndone
+                                        ? "bg-[#FF9F0A]/[0.06] border-[#FF9F0A]/35"
+                                        : "bg-black/40 border-white/8"
+                                    }`}
+                                  >
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                      <span className="font-semibold text-white">
+                                        {ex.name}
+                                      </span>
+                                      {hasUndone && (
+                                        <span className="rounded-full bg-[#FF9F0A]/20 border border-[#FF9F0A]/45 px-2 py-0.5 text-[10px] font-bold text-[#FFD60A]">
+                                          Täydentämättä
                                         </span>
-                                      );
-                                    })}
+                                      )}
+                                    </div>
+                                    <div className="mt-1 flex flex-wrap gap-1.5">
+                                      {ex.sets.map((s) => {
+                                        const repsText = s.actualReps || s.reps;
+                                        const weightText =
+                                          s.actualWeightKg || s.weightKg;
+                                        const isBodyweight =
+                                          weightText === "Kehonpaino";
+                                        const isUndone = s.done === false;
+                                        const labelText = isBodyweight
+                                          ? repsText === "Valinnainen"
+                                            ? isUndone
+                                              ? "Ei tehty"
+                                              : "Tehty ✓"
+                                            : /^\d+$/.test(repsText.trim())
+                                            ? isUndone
+                                              ? `${repsText.trim()} krs (tekemättä)`
+                                              : `${repsText.trim()} krs`
+                                            : isUndone
+                                            ? `${repsText} (tekemättä)`
+                                            : repsText
+                                          : isUndone
+                                          ? `${repsText} × ${weightText} kg · Tekemättä`
+                                          : `${repsText} × ${weightText} kg`;
+                                        return (
+                                          <span
+                                            key={s.id}
+                                            className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium ${
+                                              isUndone
+                                                ? "bg-[#FF9F0A]/15 border border-[#FF9F0A]/35 text-[#FFD60A]/90 line-through decoration-[#FFD60A]/50"
+                                                : "bg-[#0A84FF]/15 text-[#64D2FF]"
+                                            }`}
+                                          >
+                                            {labelText}
+                                          </span>
+                                        );
+                                      })}
+                                    </div>
                                   </div>
-                                </div>
-                              ))}
+                                );
+                              })}
                             </div>
                           )}
 

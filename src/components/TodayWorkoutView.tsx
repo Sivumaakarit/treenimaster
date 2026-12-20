@@ -176,6 +176,132 @@ export function TodayWorkoutView({
     }
   });
 
+  const [dismissedIncompleteIds, setDismissedIncompleteIds] = useState<
+    string[]
+  >(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const raw = window.localStorage.getItem(
+        "treenimaster_dismissed_incomplete_logs_v1"
+      );
+      return raw ? (JSON.parse(raw) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [completingLogId, setCompletingLogId] = useState<string | null>(null);
+  const [incompleteEdits, setIncompleteEdits] = useState<
+    Record<string, { reps: string; weightKg: string }>
+  >({});
+
+  const dismissIncompleteLog = (logId: string) => {
+    setDismissedIncompleteIds((prev) => {
+      const next = prev.includes(logId) ? prev : [...prev, logId];
+      if (typeof window !== "undefined") {
+        try {
+          window.localStorage.setItem(
+            "treenimaster_dismissed_incomplete_logs_v1",
+            JSON.stringify(next)
+          );
+        } catch {
+          // ignore
+        }
+      }
+      return next;
+    });
+    if (completingLogId === logId) {
+      setCompletingLogId(null);
+      setIncompleteEdits({});
+    }
+  };
+
+  // Etsi tuorein voimatreeni (7 pv sisällä), jossa on vielä tekemättömiä ei-valinnaisia sarjoja
+  const pendingIncompleteLog = useMemo(() => {
+    const [y, m, d] = todayISO.split("-").map(Number);
+    const cutoff = new Date(y, (m || 1) - 1, (d || 1) - 7);
+    const cutoffISO = `${cutoff.getFullYear()}-${String(
+      cutoff.getMonth() + 1
+    ).padStart(2, "0")}-${String(cutoff.getDate()).padStart(2, "0")}`;
+
+    const sorted = [...logs]
+      .filter(
+        (l) =>
+          l.category === "strength" &&
+          l.performedDate >= cutoffISO &&
+          l.performedDate <= todayISO &&
+          !dismissedIncompleteIds.includes(l.id)
+      )
+      .sort((a, b) => b.performedDate.localeCompare(a.performedDate));
+
+    return (
+      sorted.find((l) =>
+        l.exercises.some(
+          (ex) =>
+            !ex.id.includes("human-flag") &&
+            ex.sets.some(
+              (s) =>
+                s.done === false && (s.actualReps || s.reps) !== "Valinnainen"
+            )
+        )
+      ) || null
+    );
+  }, [logs, todayISO, dismissedIncompleteIds]);
+
+  const handleCompletePendingSets = (log: WorkoutLog) => {
+    const completedNames: string[] = [];
+    const updatedExercises = log.exercises.map((ex) => {
+      if (ex.id.includes("human-flag")) return ex;
+      let exHadUndone = false;
+      const nextSets = ex.sets.map((s) => {
+        if (s.done !== false || (s.actualReps || s.reps) === "Valinnainen") {
+          return s;
+        }
+        exHadUndone = true;
+        const edit = incompleteEdits[s.id];
+        const nextReps = edit?.reps?.trim() || s.actualReps || s.reps;
+        const nextWeight =
+          edit?.weightKg?.trim() || s.actualWeightKg || s.weightKg;
+        return {
+          ...s,
+          done: true,
+          actualReps: nextReps,
+          actualWeightKg: nextWeight,
+        };
+      });
+      if (exHadUndone) {
+        completedNames.push(ex.name.split(" (")[0]);
+      }
+      return { ...ex, sets: nextSets };
+    });
+
+    const isLaterDay = log.performedDate !== todayISO;
+    const [, mm, dd] = todayISO.split("-").map(Number);
+    const completionNote =
+      completedNames.length > 0
+        ? isLaterDay
+          ? `[Täydennetty ${dd}.${mm}.: ${completedNames.join(", ")}]`
+          : `[Täydennetty samana päivänä: ${completedNames.join(", ")}]`
+        : "";
+
+    const updatedLog: WorkoutLog = {
+      ...log,
+      exercises: updatedExercises,
+      feelings: completionNote
+        ? log.feelings?.trim()
+          ? `${log.feelings.trim()} ${completionNote}`
+          : completionNote
+        : log.feelings,
+    };
+
+    onSaveStrengthLog(updatedLog, false);
+    setCompletingLogId(null);
+    setIncompleteEdits({});
+    setJustSavedToast(
+      `Täydennys tallennettu treeniin ${log.title} (${completedNames.join(", ")})!`
+    );
+    window.setTimeout(() => setJustSavedToast(null), 5000);
+  };
+
   const cycleSummary = useMemo(
     () => computeLatestCycleCompletionSummary(logs),
     [logs]
@@ -1182,6 +1308,160 @@ export function TodayWorkoutView({
           </div>
         )}
       </section>
+
+      {/* TÄYDENTÄMÄTÖN LIIKE (esim. leuanvedot illalla tai seuraavana päivänä – päivittyy alkuperäiseen treeniin) */}
+      {pendingIncompleteLog && (
+        <section className="rounded-3xl p-4 sm:p-5 border border-[#FF9F0A]/50 bg-gradient-to-br from-[#FF9F0A]/14 via-[#1D160B]/90 to-[#0B1117]/90 shadow-[0_0_24px_rgba(255,159,10,0.16)] space-y-3">
+          {(() => {
+            const missingExercises = pendingIncompleteLog.exercises.filter(
+              (ex) =>
+                !ex.id.includes("human-flag") &&
+                ex.sets.some(
+                  (s) =>
+                    s.done === false &&
+                    (s.actualReps || s.reps) !== "Valinnainen"
+                )
+            );
+            const missingNames = missingExercises
+              .map((ex) => ex.name.split(" (")[0])
+              .join(", ");
+            const isOpen = completingLogId === pendingIncompleteLog.id;
+
+            return (
+              <>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center rounded-full bg-[#FF9F0A]/25 border border-[#FF9F0A]/50 px-2.5 py-0.5 text-[11px] font-bold text-[#FFD60A]">
+                        Täydentämättä
+                      </span>
+                      <span className="text-xs text-zinc-400">
+                        {formatFinnishShortDate(
+                          pendingIncompleteLog.performedDate
+                        )}
+                      </span>
+                    </div>
+                    <h3 className="text-sm sm:text-base font-bold text-white">
+                      Puuttuvat liikkeet: {missingNames}
+                    </h3>
+                    <p className="text-xs text-zinc-300">
+                      {pendingIncompleteLog.title}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCompletingLogId(
+                          isOpen ? null : pendingIncompleteLog.id
+                        )
+                      }
+                      className="apple-press inline-flex items-center gap-1.5 rounded-xl bg-[#FF9F0A] hover:brightness-105 px-3.5 py-2 text-xs font-bold text-black transition"
+                    >
+                      <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                      <span>{isOpen ? "Sulje" : "Täydennä nyt"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        dismissIncompleteLog(pendingIncompleteLog.id)
+                      }
+                      className="apple-press inline-flex items-center gap-1 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 px-3 py-2 text-xs font-medium text-zinc-300 transition"
+                    >
+                      <span>Jätä väliin</span>
+                    </button>
+                  </div>
+                </div>
+
+                {isOpen && (
+                  <div className="space-y-3 pt-3 border-t border-white/10">
+                    {missingExercises.map((ex) => {
+                      const undoneSets = ex.sets.filter(
+                        (s) =>
+                          s.done === false &&
+                          (s.actualReps || s.reps) !== "Valinnainen"
+                      );
+                      return (
+                        <div
+                          key={ex.id}
+                          className="rounded-2xl bg-black/40 border border-white/10 p-3 space-y-2"
+                        >
+                          <div className="text-xs font-bold text-white">
+                            {ex.name}
+                          </div>
+                          {undoneSets.map((s) => {
+                            const editVal = incompleteEdits[s.id];
+                            const repsVal =
+                              editVal?.reps ?? s.actualReps ?? s.reps;
+                            const weightVal =
+                              editVal?.weightKg ??
+                              s.actualWeightKg ??
+                              s.weightKg;
+                            return (
+                              <div
+                                key={s.id}
+                                className="flex items-center gap-2 text-xs"
+                              >
+                                <span className="text-zinc-400 w-20 shrink-0 truncate">
+                                  {s.label}
+                                </span>
+                                <input
+                                  type="text"
+                                  aria-label="Toistot"
+                                  value={repsVal}
+                                  onChange={(e) =>
+                                    setIncompleteEdits((prev) => ({
+                                      ...prev,
+                                      [s.id]: {
+                                        reps: e.target.value,
+                                        weightKg: weightVal,
+                                      },
+                                    }))
+                                  }
+                                  className="w-14 rounded-lg bg-black/60 border border-white/15 px-2 py-1 text-center font-bold text-white"
+                                />
+                                <span className="text-zinc-500">×</span>
+                                <input
+                                  type="text"
+                                  aria-label="Paino kg"
+                                  value={weightVal}
+                                  onChange={(e) =>
+                                    setIncompleteEdits((prev) => ({
+                                      ...prev,
+                                      [s.id]: {
+                                        reps: repsVal,
+                                        weightKg: e.target.value,
+                                      },
+                                    }))
+                                  }
+                                  className="flex-1 min-w-0 rounded-lg bg-black/60 border border-white/15 px-2 py-1 text-center font-bold text-[#30D158]"
+                                />
+                                <span className="text-zinc-400">kg</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      );
+                    })}
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleCompletePendingSets(pendingIncompleteLog)
+                      }
+                      className="apple-press w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#30D158] hover:brightness-105 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-black transition"
+                    >
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>Tallenna täydennys alkuperäiseen treeniin</span>
+                    </button>
+                  </div>
+                )}
+              </>
+            );
+          })()}
+        </section>
+      )}
 
       {/* VÄLITÖN TSEMPPARI- & FYSIIKKAPALAUTE (Ponnahtaa esiin heti kun lenkki tai voimatreeni on kirjattu tai kun painaa Palaute!) */}
       {displayedFeedback && (

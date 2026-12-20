@@ -200,6 +200,22 @@ export function WorkoutLogEditor({
     }));
   };
 
+  const toggleExerciseSetDone = (exId: string, setId: string) => {
+    setDraft((prev) => ({
+      ...prev,
+      exercises: prev.exercises.map((ex) =>
+        ex.id !== exId
+          ? ex
+          : {
+              ...ex,
+              sets: ex.sets.map((s) =>
+                s.id !== setId ? s : { ...s, done: s.done === false }
+              ),
+            }
+      ),
+    }));
+  };
+
   const toggleSkillHumanFlag = (exId: string) => {
     setDraft((prev) => ({
       ...prev,
@@ -538,44 +554,67 @@ export function WorkoutLogEditor({
                   className="rounded-xl bg-white/[0.03] border border-white/10 p-2.5 space-y-1.5"
                 >
                   <div className="text-xs font-bold text-white">{ex.name}</div>
-                  {ex.sets.map((s) => (
-                    <div
-                      key={s.id}
-                      className="flex items-center gap-1.5 text-xs"
-                    >
-                      <span className="text-[10px] text-zinc-400 w-5">
-                        #{s.setNumber}
-                      </span>
-                      <input
-                        type="text"
-                        value={s.actualReps || s.reps}
-                        onChange={(e) =>
-                          updateExerciseSet(
-                            ex.id,
-                            s.id,
-                            "actualReps",
-                            e.target.value
-                          )
-                        }
-                        className="w-12 rounded-lg bg-black/60 border border-white/15 px-1.5 py-0.5 text-center text-xs font-bold text-white"
-                      />
-                      <span className="text-zinc-500">×</span>
-                      <input
-                        type="text"
-                        value={s.actualWeightKg || s.weightKg}
-                        onChange={(e) =>
-                          updateExerciseSet(
-                            ex.id,
-                            s.id,
-                            "actualWeightKg",
-                            e.target.value
-                          )
-                        }
-                        className="flex-1 min-w-0 rounded-lg bg-black/60 border border-white/15 px-1.5 py-0.5 text-center text-xs font-bold text-[#30D158]"
-                      />
-                      <span className="text-[10px] text-zinc-400">kg</span>
-                    </div>
-                  ))}
+                  {ex.sets.map((s) => {
+                    const isDone = s.done !== false;
+                    return (
+                      <div
+                        key={s.id}
+                        className={`flex items-center gap-1.5 text-xs ${
+                          isDone ? "" : "opacity-80"
+                        }`}
+                      >
+                        <span className="text-[10px] text-zinc-400 w-5">
+                          #{s.setNumber}
+                        </span>
+                        <input
+                          type="text"
+                          value={s.actualReps || s.reps}
+                          onChange={(e) =>
+                            updateExerciseSet(
+                              ex.id,
+                              s.id,
+                              "actualReps",
+                              e.target.value
+                            )
+                          }
+                          className="w-12 rounded-lg bg-black/60 border border-white/15 px-1.5 py-0.5 text-center text-xs font-bold text-white"
+                        />
+                        <span className="text-zinc-500">×</span>
+                        <input
+                          type="text"
+                          value={s.actualWeightKg || s.weightKg}
+                          onChange={(e) =>
+                            updateExerciseSet(
+                              ex.id,
+                              s.id,
+                              "actualWeightKg",
+                              e.target.value
+                            )
+                          }
+                          className={`flex-1 min-w-0 rounded-lg bg-black/60 border border-white/15 px-1.5 py-0.5 text-center text-xs font-bold ${
+                            isDone ? "text-[#30D158]" : "text-[#FFD60A]"
+                          }`}
+                        />
+                        <span className="text-[10px] text-zinc-400">kg</span>
+                        <button
+                          type="button"
+                          onClick={() => toggleExerciseSetDone(ex.id, s.id)}
+                          title={
+                            isDone
+                              ? "Merkitse tekemättömäksi"
+                              : "Merkitse tehdyksi"
+                          }
+                          className={`apple-press shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold border transition ${
+                            isDone
+                              ? "bg-[#30D158]/20 border-[#30D158]/50 text-[#30D158]"
+                              : "bg-[#FF9F0A]/20 border-[#FF9F0A]/50 text-[#FFD60A]"
+                          }`}
+                        >
+                          {isDone ? "✓" : "Ei tehty"}
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               );
             })}

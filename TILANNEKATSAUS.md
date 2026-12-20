@@ -22,3 +22,8 @@ Päivitetty: 2026-11-22
 - **Käynnistys aina yläosasta:** `TodayWorkoutView` alustaa `lastScrolledFeedbackIdRef`-muuttujan nykyisellä `instantFeedback?.id`-arvolla, jotta kuittaamaton palaute ei vieritä sivua alas sovellusta avattaessa.
 - **Keskeneräisen treenin automaattitallennus (`localStorage`):** `treenimaster_today_draft_v1` säilyttää päivän ja valitun treenin keskeneräiset vihreät ruksit, sarjamuokkaukset, pistearviot ja sanelut, vaikka selain tai PWA suljettaisiin vahingossa kesken treenin.
 - **Turvallinen nollaus:** Tekstikentän vieressä on `Tyhjennä`-nappi tekstille ja tallennusnapin alla kaksivaiheinen `Nollaa valinnat ja ruksit` -nappi koko luonnoksen tyhjentämiseen.
+
+## 5. Tammikuu–helmikuu 2027: Gran Canarian loma (lähtö 13.2.2027) & piikkauksen ajoitus
+- **Tavoite:** Kierto 12:n maksimivoimatestit (1RM) **8.–12.2.2027** juuri ennen 13.2. lähtevää viikon lomaa.
+- **Toteutunut tahti (14.11.–14.12.2026):** 4 kiertoa / 30 vrk (~7,5–8 vrk / kierto). Nykyisellä tahdilla Kierrot 5–12 valmistuvat juuri 8.–12.2.2027 (60 päivää).
+- **Varasuunnitelma tammikuun tarkistuksessa (Vaihtoehto B):** Jos aikataulu kiristyy, jätetään **Kierto 10:n Treeni 3** (`3×1×140 kg` nopeusveto) pois (~3–4 pv säästö ilman riskiä 1RM-voimille; tarvittaessa myös Kierto 9:n Treeni 3).
