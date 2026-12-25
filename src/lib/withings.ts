@@ -191,9 +191,11 @@ export function mapWithingsWorkoutToLog(item: WithingsSeriesItem): WorkoutLog {
     Math.round((item.enddate - item.startdate) / 60)
   );
   const rawDistanceMeters = item.data?.distance ?? 0;
-  // Voimatreeneihin ei koskaan liitetä kilometrimäärää (kello laskee salilla kävelyaskeleita matkaksi)
+  // Hiihtoon ja voimatreeneihin ei koskaan tuoda kellon askelpohjaista matkaa:
+  // - Salilla kello laskee kävelyaskeleita
+  // - Hiihdossa Withings API ei välitä puhelimen GPS-reitin matkaa, vaan antaa liian pienen askelarvion
   const distanceKm =
-    (category === "run" || category === "ski") && rawDistanceMeters >= 100
+    category === "run" && rawDistanceMeters >= 100
       ? Math.round((rawDistanceMeters / 1000) * 10) / 10
       : null;
 
