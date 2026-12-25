@@ -639,7 +639,7 @@ export function CalendarView({
                       key={log.id}
                       className="rounded-2xl border border-white/12 bg-white/[0.04] p-4"
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <SportCharacterAvatar
                             category={log.category}
@@ -647,16 +647,6 @@ export function CalendarView({
                             feelings={log.feelings}
                             size="md"
                           />
-                          <span
-                            className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap"
-                            style={cat.badgeStyle}
-                          >
-                            <span
-                              className="h-2 w-2 rounded-full shrink-0"
-                              style={{ backgroundColor: cat.hex }}
-                            />
-                            {cat.shortLabel}
-                          </span>
                         </div>
 
                         {!isEditingThis && (
@@ -681,7 +671,20 @@ export function CalendarView({
                         )}
                       </div>
 
-                      <h4 className="mt-2.5 text-base font-bold text-white leading-snug">
+                      <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                        <span
+                          className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap"
+                          style={cat.badgeStyle}
+                        >
+                          <span
+                            className="h-2 w-2 rounded-full shrink-0"
+                            style={{ backgroundColor: cat.hex }}
+                          />
+                          {cat.shortLabel}
+                        </span>
+                      </div>
+
+                      <h4 className="mt-2 text-base font-bold text-white leading-snug">
                         {log.title}
                       </h4>
 
