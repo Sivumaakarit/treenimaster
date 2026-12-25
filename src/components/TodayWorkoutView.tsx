@@ -8,6 +8,7 @@ import {
 import { NextWorkoutRecommendation } from "@/lib/storage";
 import { SPORT_CATEGORIES } from "@/lib/programData";
 import {
+  applyDistanceKmToTitleAndFeelings,
   cleanSpokenToSelkosuomi,
   extractDistanceKmFromLog,
   parseSpokenFeelingsToSelkosuomi,
@@ -193,6 +194,59 @@ export function TodayWorkoutView({
   const [incompleteEdits, setIncompleteEdits] = useState<
     Record<string, { reps: string; weightKg: string; useRings?: boolean }>
   >({});
+  const [skiDistanceInputs, setSkiDistanceInputs] = useState<
+    Record<string, string>
+  >({});
+
+  // Etsi hiihtotreenit, joilta puuttuu todellinen GPS-matka (pysyy päänäytöllä kunnes käyttäjä antaa matkan)
+  const pendingSkiDistanceLogs = useMemo(() => {
+    const [y, m, d] = todayISO.split("-").map(Number);
+    const cutoff = new Date(y, (m || 1) - 1, (d || 1) - 14);
+    const cutoffISO = `${cutoff.getFullYear()}-${String(
+      cutoff.getMonth() + 1
+    ).padStart(2, "0")}-${String(cutoff.getDate()).padStart(2, "0")}`;
+
+    return [...logs]
+      .filter(
+        (l) =>
+          l.category === "ski" &&
+          l.performedDate >= cutoffISO &&
+          l.performedDate <= todayISO &&
+          extractDistanceKmFromLog(l) === null
+      )
+      .sort((a, b) => b.performedDate.localeCompare(a.performedDate));
+  }, [logs, todayISO]);
+
+  const handleSaveSkiDistance = (log: WorkoutLog) => {
+    const raw = (skiDistanceInputs[log.id] || "").trim().replace(",", ".");
+    const num = Number.parseFloat(raw);
+    if (!Number.isFinite(num) || num <= 0 || num > 300) {
+      return;
+    }
+    const formattedKm = String(Math.round(num * 100) / 100).replace(".", ",");
+    const updated = applyDistanceKmToTitleAndFeelings(
+      log.title,
+      log.feelings || "",
+      formattedKm
+    );
+    const updatedLog: WorkoutLog = {
+      ...log,
+      title: updated.title,
+      feelings: updated.feelings,
+    };
+    onSaveStrengthLog(updatedLog, false);
+    setSkiDistanceInputs((prev) => {
+      const next = { ...prev };
+      delete next[log.id];
+      return next;
+    });
+    setJustSavedToast(
+      `Hiihtomatka tallennettu (${formattedKm} km · ${formatFinnishShortDate(
+        log.performedDate
+      )})!`
+    );
+    window.setTimeout(() => setJustSavedToast(null), 4500);
+  };
 
   const dismissIncompleteLog = (logId: string) => {
     setDismissedIncompleteIds((prev) => {
@@ -1323,6 +1377,75 @@ export function TodayWorkoutView({
           </div>
         )}
       </section>
+
+      {/* PUUTTUVA HIIHTOMATKA (pysyy päänäytöllä kunnes käyttäjä antaa todellisen GPS-matkan) */}
+      {pendingSkiDistanceLogs.map((skiLog) => {
+        const inputVal = skiDistanceInputs[skiLog.id] || "";
+        const parsed = Number.parseFloat(inputVal.trim().replace(",", "."));
+        const isValid =
+          Number.isFinite(parsed) && parsed > 0 && parsed <= 300;
+        return (
+          <section
+            key={`ski-dist-${skiLog.id}`}
+            className="rounded-3xl p-4 sm:p-5 border border-[#64D2FF]/50 bg-gradient-to-br from-[#0A84FF]/16 via-[#0D1A26]/90 to-[#0B1117]/90 shadow-[0_0_24px_rgba(10,132,255,0.16)] space-y-3"
+          >
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center rounded-full bg-[#64D2FF]/20 border border-[#64D2FF]/45 px-2.5 py-0.5 text-[11px] font-bold text-[#64D2FF]">
+                  Hiihtomatka puuttuu
+                </span>
+                <span className="text-xs text-zinc-400">
+                  {formatFinnishShortDate(skiLog.performedDate)}
+                </span>
+              </div>
+              <h3 className="text-sm sm:text-base font-bold text-white">
+                {skiLog.title}
+              </h3>
+              <p className="text-xs text-zinc-300 leading-relaxed">
+                Withings API ei välitä hiihdon GPS-matkaa — anna oikea matka
+                Withings-sovelluksesta. Tämä kortti pysyy tässä kunnes matka on
+                tallennettu.
+              </p>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSaveSkiDistance(skiLog);
+              }}
+              className="flex flex-wrap sm:flex-nowrap items-center gap-2"
+            >
+              <div className="flex items-center gap-2 flex-1 min-w-[9rem]">
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  aria-label="Hiihtomatka kilometreissä"
+                  placeholder="esim. 7,3"
+                  value={inputVal}
+                  onChange={(e) =>
+                    setSkiDistanceInputs((prev) => ({
+                      ...prev,
+                      [skiLog.id]: e.target.value,
+                    }))
+                  }
+                  className="flex-1 min-w-0 rounded-xl bg-black/60 border border-[#64D2FF]/50 px-3 py-2 text-sm font-bold text-white placeholder:text-zinc-500 focus:border-[#64D2FF] focus:outline-none"
+                />
+                <span className="text-xs font-semibold text-zinc-300 shrink-0">
+                  km
+                </span>
+              </div>
+              <button
+                type="submit"
+                disabled={!isValid}
+                className="apple-press shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#64D2FF] hover:brightness-105 disabled:opacity-40 disabled:cursor-not-allowed px-4 py-2 text-xs font-bold text-black transition"
+              >
+                <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                <span>Tallenna matka</span>
+              </button>
+            </form>
+          </section>
+        );
+      })}
 
       {/* TÄYDENTÄMÄTÖN LIIKE (esim. leuanvedot illalla tai seuraavana päivänä – päivittyy alkuperäiseen treeniin) */}
       {pendingIncompleteLog && (
