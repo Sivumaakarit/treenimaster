@@ -155,8 +155,8 @@ export function isAllowedWithingsWorkout(item: WithingsSeriesItem): boolean {
     return true;
   }
 
-  // 13, 14 = Hiihto (vähintään 10 min)
-  if (item.category === 13 || item.category === 14) {
+  // 13, 14, 34 = Hiihto (vähintään 10 min)
+  if (item.category === 13 || item.category === 14 || item.category === 34) {
     return durationMinutes >= 10;
   }
 
@@ -177,6 +177,7 @@ function mapWithingsCategory(catId: number): {
       return { category: "run", label: "Juoksu" };
     case 13:
     case 14:
+    case 34:
       return { category: "ski", label: "Hiihto" };
     case 16:
     case 31:
