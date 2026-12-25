@@ -402,9 +402,14 @@ export function WorkoutLogEditor({
               <button
                 key={n}
                 type="button"
-                onClick={() => setDraft({ ...draft, oxygenScore: n })}
+                onClick={() =>
+                  setDraft({
+                    ...draft,
+                    oxygenScore: draft.oxygenScore === n ? null : n,
+                  })
+                }
                 className={`apple-press flex-1 py-1 rounded-lg text-xs font-bold border ${
-                  (draft.oxygenScore || 4) === n
+                  draft.oxygenScore === n
                     ? "bg-[#34C759]/25 border-[#34C759] text-[#30D158]"
                     : "bg-black/40 border-white/10 text-zinc-400"
                 }`}
@@ -424,9 +429,14 @@ export function WorkoutLogEditor({
               <button
                 key={n}
                 type="button"
-                onClick={() => setDraft({ ...draft, energyScore: n })}
+                onClick={() =>
+                  setDraft({
+                    ...draft,
+                    energyScore: draft.energyScore === n ? null : n,
+                  })
+                }
                 className={`apple-press flex-1 py-1 rounded-lg text-xs font-bold border ${
-                  (draft.energyScore || 4) === n
+                  draft.energyScore === n
                     ? "bg-[#0A84FF]/25 border-[#0A84FF] text-[#64D2FF]"
                     : "bg-black/40 border-white/10 text-zinc-400"
                 }`}

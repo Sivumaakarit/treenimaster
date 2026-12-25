@@ -155,13 +155,13 @@ export function isAllowedWithingsWorkout(item: WithingsSeriesItem): boolean {
     return true;
   }
 
-  // 13, 14, 34 = Hiihto (vähintään 10 min)
-  if (item.category === 13 || item.category === 14 || item.category === 34) {
+  // 34 = Hiihto (vähintään 10 min)
+  if (item.category === 34) {
     return durationMinutes >= 10;
   }
 
-  // 16, 31, 32 = Kuntosali / Voimaharjoittelu (vähintään 15 min)
-  if (item.category === 16 || item.category === 31 || item.category === 32) {
+  // 16 = Kuntosali / Voimaharjoittelu (vähintään 15 min)
+  if (item.category === 16) {
     return durationMinutes >= 15;
   }
 
@@ -175,13 +175,9 @@ function mapWithingsCategory(catId: number): {
   switch (catId) {
     case 2:
       return { category: "run", label: "Juoksu" };
-    case 13:
-    case 14:
     case 34:
       return { category: "ski", label: "Hiihto" };
     case 16:
-    case 31:
-    case 32:
       return { category: "strength", label: "Kuntosali" };
     default:
       return { category: "other", label: "Harjoitus" };
@@ -265,8 +261,8 @@ export function mapWithingsWorkoutToLog(item: WithingsSeriesItem): WorkoutLog {
     rpe,
     exercises: [],
     feelings: `Tuotu Withingsistä: ${detailParts.join(" · ")}.`,
-    oxygenScore: 4,
-    energyScore: 4,
+    oxygenScore: null,
+    energyScore: null,
     recoveryStatus: "normaali",
     source: "withings",
     createdAt: new Date(item.startdate * 1000).toISOString(),

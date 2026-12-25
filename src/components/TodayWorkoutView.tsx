@@ -949,8 +949,8 @@ export function TodayWorkoutView({
       rpe: baseWorkout.cycleNumber === 4 || baseWorkout.cycleNumber === 8 ? 6.0 : 8.5,
       exercises: normalizedExercises,
       feelings: finalFeelings,
-      oxygenScore: oxygenScore ?? 4,
-      energyScore: energyScore ?? 4,
+      oxygenScore,
+      energyScore,
       recoveryStatus,
       source: "workout_view",
       createdAt: new Date().toISOString(),
@@ -1127,8 +1127,8 @@ export function TodayWorkoutView({
                     rpe: 1,
                     exercises: [],
                     feelings: `[Huomio: ${cleanSkipReason}] Treeni siirretty tai pidetty palautumispäivä.`,
-                    oxygenScore: 4,
-                    energyScore: 4,
+                    oxygenScore: null,
+                    energyScore: null,
                     recoveryStatus: cleanSkipReason
                       .toLowerCase()
                       .includes("flunssa")
